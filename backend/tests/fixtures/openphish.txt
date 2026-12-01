@@ -1,0 +1,3 @@
+https://bkash-reward-bd.example.test/login
+https://paypal-verify.example.test/
+https://nagad-offer.example.test/claim

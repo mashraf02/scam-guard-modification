@@ -1,0 +1,7 @@
+From: BGD e-GOV CIRT <alerts@cirt.gov.bd>
+Subject: Urgent
+Date: Mon, 30 Nov 2026 09:00:00 +0600
+Authentication-Results: mx.scamguard.test; spf=fail smtp.mailfrom=evil.test; dmarc=fail header.from=cirt.gov.bd
+Content-Type: text/html; charset=utf-8
+
+<a href="https://evil.test/claim-prize-now-bkash">Claim your bKash prize money now before it expires</a>

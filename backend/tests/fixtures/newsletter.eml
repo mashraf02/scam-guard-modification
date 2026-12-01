@@ -1,0 +1,10 @@
+From: BGD e-GOV CIRT <alerts@cirt.gov.bd>
+To: alerts@scamguard.test
+Subject: Security advisory digest
+Date: Mon, 30 Nov 2026 09:00:00 +0600
+Authentication-Results: mx.scamguard.test; spf=pass smtp.mailfrom=cirt.gov.bd; dkim=pass header.d=cirt.gov.bd; dmarc=pass header.from=cirt.gov.bd
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><p><a href="https://cirt.gov.bd/alerts/fake-bkash-app-campaign">Phishing campaign using a fake bKash app targets mobile wallet users</a></p>
+<p><a href="https://cirt.gov.bd/unsubscribe?u=1">Unsubscribe from these alerts</a></p></body></html>
