@@ -1,0 +1,7435 @@
+openapi: 3.0.3
+info:
+  title: ScamGuard API
+  version: 1.0.0
+  description: Bangladesh scam intelligence, community reporting and recovery guidance.
+paths:
+  /api/v1/admin/audit/:
+    get:
+      operationId: admin_audit_retrieve
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin/classifier/:
+    get:
+      operationId: admin_classifier_retrieve
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassifierStatus'
+          description: ''
+    post:
+      operationId: admin_classifier_create
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassifierStatus'
+          description: ''
+  /api/v1/admin/collector-tasks/:
+    get:
+      operationId: admin_collector_tasks_list
+      description: Collection logs. ?status=failed for failed tasks.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTaskList'
+          description: ''
+  /api/v1/admin/collector-tasks/{id}/:
+    get:
+      operationId: admin_collector_tasks_retrieve
+      description: Collection logs. ?status=failed for failed tasks.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this monitoring task.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/admin/connector-types/:
+    get:
+      operationId: admin_connector_types_list
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConnectorTypes'
+          description: ''
+  /api/v1/admin/connectors/:
+    get:
+      operationId: admin_connectors_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Connector'
+          description: ''
+    post:
+      operationId: admin_connectors_create
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConnectorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConnectorRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connector'
+          description: ''
+  /api/v1/admin/connectors/{id}/:
+    get:
+      operationId: admin_connectors_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this source connector.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connector'
+          description: ''
+    put:
+      operationId: admin_connectors_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this source connector.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConnectorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConnectorRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connector'
+          description: ''
+    patch:
+      operationId: admin_connectors_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this source connector.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedConnectorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedConnectorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedConnectorRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connector'
+          description: ''
+    delete:
+      operationId: admin_connectors_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this source connector.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/connectors/{id}/run/:
+    post:
+      operationId: admin_connectors_run_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this source connector.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConnectorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConnectorRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connector'
+          description: ''
+  /api/v1/admin/connectors/{id}/tasks/:
+    get:
+      operationId: admin_connectors_tasks_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this source connector.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connector'
+          description: ''
+  /api/v1/admin/credentials/:
+    get:
+      operationId: admin_credentials_list
+      description: 'Never returns secret values: only whether each one is set, and
+        where (environment or admin).'
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cred'
+          description: ''
+    post:
+      operationId: admin_credentials_create
+      description: 'Never returns secret values: only whether each one is set, and
+        where (environment or admin).'
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CredInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CredInRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cred'
+          description: ''
+    delete:
+      operationId: admin_credentials_destroy
+      description: 'Never returns secret values: only whether each one is set, and
+        where (environment or admin).'
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/integrations/status/:
+    get:
+      operationId: admin_integrations_status_retrieve
+      description: Honest view of what is and isn't connected.
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin/jobs/:
+    get:
+      operationId: admin_jobs_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Job'
+          description: ''
+    post:
+      operationId: admin_jobs_create
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JobRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
+  /api/v1/admin/jobs/{id}/:
+    get:
+      operationId: admin_jobs_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this automation job.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
+    patch:
+      operationId: admin_jobs_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this automation job.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedJobRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedJobRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedJobRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
+  /api/v1/admin/jobs/{id}/executions/:
+    get:
+      operationId: admin_jobs_executions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this automation job.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
+  /api/v1/admin/jobs/{id}/run/:
+    post:
+      operationId: admin_jobs_run_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this automation job.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JobRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
+  /api/v1/admin/keywords/:
+    get:
+      operationId: admin_keywords_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedKeywordList'
+          description: ''
+    post:
+      operationId: admin_keywords_create
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeywordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/KeywordRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/KeywordRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Keyword'
+          description: ''
+  /api/v1/admin/keywords/{id}/:
+    get:
+      operationId: admin_keywords_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this scam keyword.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Keyword'
+          description: ''
+    put:
+      operationId: admin_keywords_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this scam keyword.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeywordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/KeywordRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/KeywordRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Keyword'
+          description: ''
+    patch:
+      operationId: admin_keywords_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this scam keyword.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedKeywordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedKeywordRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedKeywordRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Keyword'
+          description: ''
+    delete:
+      operationId: admin_keywords_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this scam keyword.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/moderation/{kind}/{id}/:
+    post:
+      operationId: admin_moderation_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModerationActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ModerationActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ModerationActionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin/moderation/counts/:
+    get:
+      operationId: admin_moderation_counts_retrieve
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin/moderation/queue/:
+    get:
+      operationId: admin_moderation_queue_retrieve
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin/news-sources/:
+    get:
+      operationId: admin_news_sources_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NewsSource'
+          description: ''
+    post:
+      operationId: admin_news_sources_create
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewsSourceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewsSourceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewsSourceRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsSource'
+          description: ''
+  /api/v1/admin/news-sources/{id}/:
+    get:
+      operationId: admin_news_sources_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this news source.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsSource'
+          description: ''
+    put:
+      operationId: admin_news_sources_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this news source.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewsSourceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewsSourceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewsSourceRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsSource'
+          description: ''
+    patch:
+      operationId: admin_news_sources_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this news source.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNewsSourceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedNewsSourceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedNewsSourceRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsSource'
+          description: ''
+    delete:
+      operationId: admin_news_sources_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this news source.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/platforms/:
+    get:
+      operationId: admin_platforms_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Platform'
+          description: ''
+    post:
+      operationId: admin_platforms_create
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatformRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlatformRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlatformRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Platform'
+          description: ''
+  /api/v1/admin/platforms/{id}/:
+    get:
+      operationId: admin_platforms_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this source platform.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Platform'
+          description: ''
+    put:
+      operationId: admin_platforms_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this source platform.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatformRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlatformRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlatformRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Platform'
+          description: ''
+    patch:
+      operationId: admin_platforms_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this source platform.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Platform'
+          description: ''
+    delete:
+      operationId: admin_platforms_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this source platform.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/publishing-policy/:
+    get:
+      operationId: admin_publishing_policy_retrieve
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Policy'
+          description: ''
+    patch:
+      operationId: admin_publishing_policy_partial_update
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPolicyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPolicyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPolicyRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Policy'
+          description: ''
+  /api/v1/admin/resolve-youtube/:
+    post:
+      operationId: admin_resolve_youtube_create
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/YTInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/YTInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/YTInRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YTOut'
+          description: ''
+  /api/v1/admin/review/:
+    get:
+      operationId: admin_review_list
+      description: Held items, AI-detected items and everything else, for moderators.
+        Corrections feed the classifier.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReviewList'
+          description: ''
+  /api/v1/admin/review/{id}/:
+    get:
+      operationId: admin_review_retrieve
+      description: Held items, AI-detected items and everything else, for moderators.
+        Corrections feed the classifier.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this scam post.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+  /api/v1/admin/review/{id}/act/:
+    post:
+      operationId: admin_review_act_create
+      description: Held items, AI-detected items and everything else, for moderators.
+        Corrections feed the classifier.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this scam post.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewActionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+  /api/v1/admin/review/{id}/history/:
+    get:
+      operationId: admin_review_history_retrieve
+      description: Held items, AI-detected items and everything else, for moderators.
+        Corrections feed the classifier.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this scam post.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+  /api/v1/admin/submissions/:
+    get:
+      operationId: admin_submissions_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSubmissionList'
+          description: ''
+  /api/v1/admin/submissions/{id}/:
+    get:
+      operationId: admin_submissions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this link submission.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Submission'
+          description: ''
+  /api/v1/admin/submissions/{id}/act/:
+    post:
+      operationId: admin_submissions_act_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this link submission.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmissionActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SubmissionActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SubmissionActionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Submission'
+          description: ''
+  /api/v1/admin/system-health/:
+    get:
+      operationId: admin_system_health_retrieve
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemHealth'
+          description: ''
+  /api/v1/admin/youtube-channels/:
+    get:
+      operationId: admin_youtube_channels_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Channel'
+          description: ''
+    post:
+      operationId: admin_youtube_channels_create
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChannelRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChannelRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChannelRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Channel'
+          description: ''
+  /api/v1/admin/youtube-channels/{id}/:
+    get:
+      operationId: admin_youtube_channels_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this you tube channel.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Channel'
+          description: ''
+    put:
+      operationId: admin_youtube_channels_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this you tube channel.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChannelRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChannelRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChannelRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Channel'
+          description: ''
+    patch:
+      operationId: admin_youtube_channels_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this you tube channel.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedChannelRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedChannelRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedChannelRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Channel'
+          description: ''
+    delete:
+      operationId: admin_youtube_channels_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this you tube channel.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/ai/analyze/:
+    post:
+      operationId: ai_analyze_create
+      tags:
+      - ai
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequestRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/ai/status/:
+    get:
+      operationId: ai_status_retrieve
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/assistant/:
+    post:
+      operationId: assistant_create
+      tags:
+      - assistant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistantRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssistantRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssistantRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/password-reset/:
+    post:
+      operationId: auth_password_reset_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/password-reset/confirm/:
+    post:
+      operationId: auth_password_reset_confirm_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetConfirmRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: auth_register_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/auth/verify-email/:
+    post:
+      operationId: auth_verify_email_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/verify-email/resend/:
+    post:
+      operationId: auth_verify_email_resend_create
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/awareness/:
+    get:
+      operationId: awareness_list
+      parameters:
+      - in: query
+        name: is_featured
+        schema:
+          type: boolean
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - checklist
+          - explainer
+          - faq
+          - guide
+        description: |-
+          * `guide` - Guide
+          * `checklist` - Checklist
+          * `explainer` - Explainer
+          * `faq` - FAQ
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - awareness
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedArticleListList'
+          description: ''
+  /api/v1/awareness/{slug}/:
+    get:
+      operationId: awareness_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - awareness
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+          description: ''
+  /api/v1/categories/:
+    get:
+      operationId: categories_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - categories
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/categories/{slug}/:
+    get:
+      operationId: categories_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - categories
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/categories/{slug}/intelligence/:
+    get:
+      operationId: categories_intelligence_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - categories
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/check-url/:
+    post:
+      operationId: check_url_create
+      tags:
+      - check-url
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckURLInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckURLInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckURLInRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckURLOut'
+          description: ''
+  /api/v1/comments/{id}/:
+    delete:
+      operationId: comments_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this comment.
+        required: true
+      tags:
+      - comments
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/comments/{id}/flag/:
+    post:
+      operationId: comments_flag_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this comment.
+        required: true
+      tags:
+      - comments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+  /api/v1/feed/:
+    get:
+      operationId: feed_list
+      description: Published items only. Every item carries its original source link.
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: label
+        schema:
+          type: string
+      - in: query
+        name: language
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: platform
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: section
+        schema:
+          type: string
+      - in: query
+        name: source_type
+        schema:
+          type: string
+      - in: query
+        name: verified
+        schema:
+          type: string
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFeedList'
+          description: ''
+  /api/v1/feed-home/:
+    get:
+      operationId: feed_home_retrieve
+      description: All homepage blocks in one request. Only real collected data; empty
+        lists when nothing was collected yet.
+      tags:
+      - feed-home
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedHome'
+          description: ''
+  /api/v1/feed-stats/:
+    get:
+      operationId: feed_stats_retrieve
+      description: Aggregates of collected items (counts only, computed from stored
+        records).
+      tags:
+      - feed-stats
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedStats'
+          description: ''
+  /api/v1/feed/{id}/:
+    get:
+      operationId: feed_retrieve
+      description: Published items only. Every item carries its original source link.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this scam post.
+        required: true
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feed'
+          description: ''
+  /api/v1/intelligence/:
+    get:
+      operationId: intelligence_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: source_type
+        schema:
+          type: string
+          enum:
+          - community
+          - editorial
+          - news
+          - official
+          - video
+        description: |-
+          * `news` - News article
+          * `video` - YouTube video
+          * `community` - Community reports
+          * `official` - Official notice
+          * `editorial` - ScamGuard editorial
+      tags:
+      - intelligence
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedIntelligenceList'
+          description: ''
+  /api/v1/intelligence/{id}/:
+    get:
+      operationId: intelligence_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this scam intelligence.
+        required: true
+      tags:
+      - intelligence
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Intelligence'
+          description: ''
+  /api/v1/link-submissions/:
+    post:
+      operationId: link_submissions_create
+      tags:
+      - link-submissions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmissionInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SubmissionInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SubmissionInRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionOut'
+          description: ''
+  /api/v1/link-submissions/track/:
+    get:
+      operationId: link_submissions_track_retrieve
+      tags:
+      - link-submissions
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionTrack'
+          description: ''
+  /api/v1/news/:
+    get:
+      operationId: news_list
+      description: Approved, scam-related, source-attributed summaries. Full articles
+        stay on the publisher's site.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - news
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNewsList'
+          description: ''
+  /api/v1/news/{id}/:
+    get:
+      operationId: news_retrieve
+      description: Approved, scam-related, source-attributed summaries. Full articles
+        stay on the publisher's site.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this news article.
+        required: true
+      tags:
+      - news
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/News'
+          description: ''
+  /api/v1/notifications/:
+    get:
+      operationId: notifications_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationList'
+          description: ''
+  /api/v1/notifications/{id}/:
+    get:
+      operationId: notifications_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this notification.
+        required: true
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/{id}/read/:
+    post:
+      operationId: notifications_read_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this notification.
+        required: true
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/read_all/:
+    post:
+      operationId: notifications_read_all_create
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/subscriptions/:
+    get:
+      operationId: notifications_subscriptions_retrieve
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+    post:
+      operationId: notifications_subscriptions_create
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/unread/:
+    get:
+      operationId: notifications_unread_retrieve
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/posts/:
+    get:
+      operationId: posts_list
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - post
+          - story
+        description: |-
+          * `post` - Community post
+          * `story` - Victim story
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - posts
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPostList'
+          description: ''
+    post:
+      operationId: posts_create
+      tags:
+      - posts
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /api/v1/posts/{id}/:
+    get:
+      operationId: posts_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this post.
+        required: true
+      tags:
+      - posts
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+    patch:
+      operationId: posts_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this post.
+        required: true
+      tags:
+      - posts
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPostRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPostRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPostRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+    delete:
+      operationId: posts_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this post.
+        required: true
+      tags:
+      - posts
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/posts/{id}/comments/:
+    get:
+      operationId: posts_comments_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this post.
+        required: true
+      tags:
+      - posts
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+    post:
+      operationId: posts_comments_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this post.
+        required: true
+      tags:
+      - posts
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /api/v1/posts/{id}/flag/:
+    post:
+      operationId: posts_flag_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this post.
+        required: true
+      tags:
+      - posts
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /api/v1/posts/{id}/helpful/:
+    post:
+      operationId: posts_helpful_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this post.
+        required: true
+      tags:
+      - posts
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /api/v1/posts/{id}/save/:
+    post:
+      operationId: posts_save_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this post.
+        required: true
+      tags:
+      - posts
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /api/v1/posts/saved/:
+    get:
+      operationId: posts_saved_retrieve
+      tags:
+      - posts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /api/v1/recovery/:
+    get:
+      operationId: recovery_list
+      description: Guided self-help. ScamGuard never asks for passwords, OTPs, PINs
+        or recovery codes.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - recovery
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Guide'
+          description: ''
+  /api/v1/recovery/{slug}/:
+    get:
+      operationId: recovery_retrieve
+      description: Guided self-help. ScamGuard never asks for passwords, OTPs, PINs
+        or recovery codes.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - recovery
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guide'
+          description: ''
+  /api/v1/reports/:
+    get:
+      operationId: reports_list
+      description: Public list = consented, moderated, redacted stories. Full detail
+        only for the reporter and moderators.
+      parameters:
+      - in: query
+        name: channel
+        schema:
+          type: string
+          enum:
+          - email
+          - facebook
+          - instagram
+          - marketplace
+          - messenger
+          - mfs
+          - other
+          - phone
+          - physical
+          - sms
+          - website
+          - whatsapp
+        description: |-
+          * `phone` - Phone call
+          * `sms` - SMS
+          * `facebook` - Facebook
+          * `messenger` - Messenger
+          * `whatsapp` - WhatsApp / IMO
+          * `instagram` - Instagram
+          * `website` - Website
+          * `marketplace` - Marketplace / online shop
+          * `mfs` - Mobile financial service app
+          * `email` - Email
+          * `physical` - Physical / offline
+          * `other` - Other
+      - in: query
+        name: division
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - archived
+          - community_reported
+          - disputed
+          - rejected
+          - submitted
+          - under_review
+          - verified
+        description: |-
+          * `submitted` - Submitted
+          * `under_review` - Under review
+          * `community_reported` - Community reported
+          * `verified` - Verified
+          * `disputed` - Disputed
+          * `rejected` - Rejected
+          * `archived` - Archived
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReportPublicList'
+          description: ''
+    post:
+      operationId: reports_create
+      description: Public list = consented, moderated, redacted stories. Full detail
+        only for the reporter and moderators.
+      tags:
+      - reports
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReportCreateRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCreate'
+          description: ''
+  /api/v1/reports/{id}/:
+    get:
+      operationId: reports_retrieve
+      description: Public list = consented, moderated, redacted stories. Full detail
+        only for the reporter and moderators.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this scam report.
+        required: true
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPrivate'
+          description: ''
+  /api/v1/reports/{id}/evidence/{evidence_id}/url/:
+    get:
+      operationId: reports_evidence_url_retrieve
+      description: Public list = consented, moderated, redacted stories. Full detail
+        only for the reporter and moderators.
+      parameters:
+      - in: path
+        name: evidence_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this scam report.
+        required: true
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPrivate'
+          description: ''
+  /api/v1/reports/{id}/similar/:
+    get:
+      operationId: reports_similar_retrieve
+      description: Public list = consented, moderated, redacted stories. Full detail
+        only for the reporter and moderators.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this scam report.
+        required: true
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPrivate'
+          description: ''
+  /api/v1/reports/mine/:
+    get:
+      operationId: reports_mine_retrieve
+      description: Public list = consented, moderated, redacted stories. Full detail
+        only for the reporter and moderators.
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPrivate'
+          description: ''
+  /api/v1/reports/track/:
+    get:
+      operationId: reports_track_retrieve
+      description: Status lookup for guest reporters using the report code and email.
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPrivate'
+          description: ''
+  /api/v1/search/:
+    get:
+      operationId: search_retrieve
+      tags:
+      - search
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/site-config/:
+    get:
+      operationId: site_config_retrieve
+      description: 'Everything the public frontend needs to render chrome: settings,
+        theme tokens, homepage layout.'
+      tags:
+      - site-config
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/site-config/homepage/:
+    get:
+      operationId: site_config_homepage_retrieve
+      tags:
+      - site-config
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    put:
+      operationId: site_config_homepage_update
+      tags:
+      - site-config
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/site-config/homepage/publish/:
+    post:
+      operationId: site_config_homepage_publish_create
+      tags:
+      - site-config
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/site-config/settings/:
+    get:
+      operationId: site_config_settings_retrieve
+      tags:
+      - site-config
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+          description: ''
+    patch:
+      operationId: site_config_settings_partial_update
+      tags:
+      - site-config
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingsRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+          description: ''
+  /api/v1/site-config/themes/:
+    get:
+      operationId: site_config_themes_list
+      description: 'Theme Studio: drafts are editable; publishing archives the previous
+        live version; rollback re-publishes.'
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - site-config
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Theme'
+          description: ''
+    post:
+      operationId: site_config_themes_create
+      description: 'Theme Studio: drafts are editable; publishing archives the previous
+        live version; rollback re-publishes.'
+      tags:
+      - site-config
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThemeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ThemeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ThemeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
+  /api/v1/site-config/themes/{id}/:
+    get:
+      operationId: site_config_themes_retrieve
+      description: 'Theme Studio: drafts are editable; publishing archives the previous
+        live version; rollback re-publishes.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this theme configuration.
+        required: true
+      tags:
+      - site-config
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
+    patch:
+      operationId: site_config_themes_partial_update
+      description: 'Theme Studio: drafts are editable; publishing archives the previous
+        live version; rollback re-publishes.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this theme configuration.
+        required: true
+      tags:
+      - site-config
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedThemeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedThemeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedThemeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
+    delete:
+      operationId: site_config_themes_destroy
+      description: 'Theme Studio: drafts are editable; publishing archives the previous
+        live version; rollback re-publishes.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this theme configuration.
+        required: true
+      tags:
+      - site-config
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/site-config/themes/{id}/duplicate/:
+    post:
+      operationId: site_config_themes_duplicate_create
+      description: 'Theme Studio: drafts are editable; publishing archives the previous
+        live version; rollback re-publishes.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this theme configuration.
+        required: true
+      tags:
+      - site-config
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThemeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ThemeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ThemeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
+  /api/v1/site-config/themes/{id}/publish/:
+    post:
+      operationId: site_config_themes_publish_create
+      description: 'Theme Studio: drafts are editable; publishing archives the previous
+        live version; rollback re-publishes.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this theme configuration.
+        required: true
+      tags:
+      - site-config
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThemeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ThemeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ThemeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
+  /api/v1/site-config/themes/presets/:
+    get:
+      operationId: site_config_themes_presets_retrieve
+      description: 'Theme Studio: drafts are editable; publishing archives the previous
+        live version; rollback re-publishes.'
+      tags:
+      - site-config
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
+  /api/v1/site-config/themes/validate/:
+    post:
+      operationId: site_config_themes_validate_create
+      description: 'Theme Studio: drafts are editable; publishing archives the previous
+        live version; rollback re-publishes.'
+      tags:
+      - site-config
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThemeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ThemeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ThemeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
+  /api/v1/sources/:
+    get:
+      operationId: sources_list
+      description: 'Transparency list for the About page: what ScamGuard monitors
+        and whether each source is working.'
+      tags:
+      - sources
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicSource'
+          description: ''
+  /api/v1/statistics/:
+    get:
+      operationId: statistics_retrieve
+      tags:
+      - statistics
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/statistics/export.csv:
+    get:
+      operationId: statistics_export.csv_retrieve
+      description: Anonymised aggregate export for the research/analyst role (no row-level
+        report data).
+      tags:
+      - statistics
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/statistics/trends/:
+    get:
+      operationId: statistics_trends_retrieve
+      tags:
+      - statistics
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/suspicious-urls/:
+    get:
+      operationId: suspicious_urls_list
+      description: Published, Bangladesh-related URLs listed by threat feeds. Shown
+        defanged so they can't be clicked.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - suspicious-urls
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSuspiciousURLList'
+          description: ''
+  /api/v1/suspicious-urls/{id}/:
+    get:
+      operationId: suspicious_urls_retrieve
+      description: Published, Bangladesh-related URLs listed by threat feeds. Shown
+        defanged so they can't be clicked.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this suspicious url.
+        required: true
+      tags:
+      - suspicious-urls
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuspiciousURL'
+          description: ''
+  /api/v1/takedown/:
+    get:
+      operationId: takedown_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - takedown
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTakedownList'
+          description: ''
+    post:
+      operationId: takedown_create
+      tags:
+      - takedown
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TakedownRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TakedownRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TakedownRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Takedown'
+          description: ''
+  /api/v1/takedown/{id}/:
+    get:
+      operationId: takedown_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this takedown request.
+        required: true
+      tags:
+      - takedown
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Takedown'
+          description: ''
+    patch:
+      operationId: takedown_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this takedown request.
+        required: true
+      tags:
+      - takedown
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTakedownRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTakedownRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTakedownRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Takedown'
+          description: ''
+  /api/v1/users/me/:
+    get:
+      operationId: users_me_retrieve
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+    put:
+      operationId: users_me_update
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+    patch:
+      operationId: users_me_partial_update
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/videos/:
+    get:
+      operationId: videos_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - videos
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVideoList'
+          description: ''
+  /api/v1/videos/{id}/:
+    get:
+      operationId: videos_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this video item.
+        required: true
+      tags:
+      - videos
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Video'
+          description: ''
+components:
+  schemas:
+    AnalyzeRequestRequest:
+      type: object
+      properties:
+        input_type:
+          $ref: '#/components/schemas/InputTypeEnum'
+        content:
+          type: string
+          minLength: 1
+        file:
+          type: string
+          format: binary
+      required:
+      - input_type
+    Article:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          maxLength: 160
+        kind:
+          $ref: '#/components/schemas/KindBa8Enum'
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryMini'
+          readOnly: true
+        summary:
+          type: string
+          maxLength: 300
+        reading_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_featured:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        body:
+          type: string
+          description: Markdown
+        sources: {}
+      required:
+      - body
+      - category
+      - slug
+      - summary
+      - title
+      - updated_at
+    ArticleList:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          maxLength: 160
+        kind:
+          $ref: '#/components/schemas/KindBa8Enum'
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryMini'
+          readOnly: true
+        summary:
+          type: string
+          maxLength: 300
+        reading_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_featured:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - slug
+      - summary
+      - title
+      - updated_at
+    AssistantRequestRequest:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 1
+        conversation:
+          type: string
+          format: uuid
+        session_key:
+          type: string
+          minLength: 1
+      required:
+      - message
+    Category:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 80
+        short:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        icon:
+          type: string
+          description: Lucide icon name
+          maxLength: 40
+        color:
+          type: string
+          maxLength: 7
+        tactics:
+          description: How the pattern usually works
+        warning_signs: {}
+        prevention: {}
+        is_featured:
+          type: boolean
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        report_count:
+          type: integer
+          readOnly: true
+          default: 0
+        recent_count:
+          type: integer
+          readOnly: true
+          default: 0
+      required:
+      - name
+      - recent_count
+      - report_count
+      - slug
+    CategoryMini:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 80
+        icon:
+          type: string
+          description: Lucide icon name
+          maxLength: 40
+        color:
+          type: string
+          maxLength: 7
+      required:
+      - name
+      - slug
+    CategoryMiniRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        icon:
+          type: string
+          minLength: 1
+          description: Lucide icon name
+          maxLength: 40
+        color:
+          type: string
+          minLength: 1
+          maxLength: 7
+      required:
+      - name
+      - slug
+    Channel:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        channel_id:
+          type: string
+          description: UC… channel ID
+          maxLength: 40
+        title:
+          type: string
+          maxLength: 120
+        handle:
+          type: string
+          maxLength: 80
+        scam_filter:
+          type: boolean
+          description: Keep only scam-related uploads
+        auto_publish:
+          type: boolean
+        is_active:
+          type: boolean
+        scan_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        last_run_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        last_error:
+          type: string
+          readOnly: true
+      required:
+      - channel_id
+      - id
+      - last_error
+      - last_run_at
+    ChannelEnum:
+      enum:
+      - phone
+      - sms
+      - facebook
+      - messenger
+      - whatsapp
+      - instagram
+      - website
+      - marketplace
+      - mfs
+      - email
+      - physical
+      - other
+      type: string
+      description: |-
+        * `phone` - Phone call
+        * `sms` - SMS
+        * `facebook` - Facebook
+        * `messenger` - Messenger
+        * `whatsapp` - WhatsApp / IMO
+        * `instagram` - Instagram
+        * `website` - Website
+        * `marketplace` - Marketplace / online shop
+        * `mfs` - Mobile financial service app
+        * `email` - Email
+        * `physical` - Physical / offline
+        * `other` - Other
+    ChannelRequest:
+      type: object
+      properties:
+        channel_id:
+          type: string
+          minLength: 1
+          description: UC… channel ID
+          maxLength: 40
+        title:
+          type: string
+          maxLength: 120
+        handle:
+          type: string
+          maxLength: 80
+        scam_filter:
+          type: boolean
+          description: Keep only scam-related uploads
+        auto_publish:
+          type: boolean
+        is_active:
+          type: boolean
+        scan_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - channel_id
+    CheckURLInRequest:
+      type: object
+      properties:
+        url:
+          type: string
+          minLength: 1
+      required:
+      - url
+    CheckURLOut:
+      type: object
+      properties:
+        verdict:
+          type: string
+      required:
+      - verdict
+    ClassifierStatus:
+      type: object
+      properties:
+        version:
+          type: string
+      required:
+      - version
+    Comment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        parent:
+          type: string
+          format: uuid
+          nullable: true
+        author:
+          type: string
+          readOnly: true
+        body:
+          type: string
+          maxLength: 1500
+        is_mine:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - body
+      - created_at
+      - id
+      - is_mine
+    CommentRequest:
+      type: object
+      properties:
+        parent:
+          type: string
+          format: uuid
+          nullable: true
+        body:
+          type: string
+          minLength: 1
+          maxLength: 1500
+      required:
+      - body
+    Connector:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        platform:
+          type: integer
+        platform_name:
+          type: string
+          readOnly: true
+        platform_kind:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        connector_type:
+          type: string
+          description: Key in apps.collector.registry
+          maxLength: 30
+        label:
+          type: string
+          readOnly: true
+        config:
+          description: Feed URL, query, channel ids… Never secrets.
+        enabled:
+          type: boolean
+        trust_tier:
+          $ref: '#/components/schemas/TrustTierEnum'
+        interval_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ConnectorStatusEnum'
+          readOnly: true
+        status_detail:
+          type: string
+          readOnly: true
+        last_run_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        last_success_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        next_run_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_error:
+          type: string
+          readOnly: true
+        consecutive_failures:
+          type: integer
+          readOnly: true
+        max_retries:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        total_collected:
+          type: integer
+          readOnly: true
+        total_published:
+          type: integer
+          readOnly: true
+        total_failed_requests:
+          type: integer
+          readOnly: true
+        quota:
+          readOnly: true
+          description: '{"date": "...", "used": 0, "limit": 10000, "unit": "units"}'
+        credentials:
+          type: array
+          items: {}
+          readOnly: true
+        failed_24h:
+          type: integer
+          readOnly: true
+          default: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - connector_type
+      - consecutive_failures
+      - created_at
+      - credentials
+      - failed_24h
+      - id
+      - label
+      - last_error
+      - last_run_at
+      - last_success_at
+      - name
+      - platform
+      - platform_kind
+      - platform_name
+      - quota
+      - status
+      - status_detail
+      - total_collected
+      - total_failed_requests
+      - total_published
+    ConnectorRequest:
+      type: object
+      properties:
+        platform:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        connector_type:
+          type: string
+          minLength: 1
+          description: Key in apps.collector.registry
+          maxLength: 30
+        config:
+          description: Feed URL, query, channel ids… Never secrets.
+        enabled:
+          type: boolean
+        trust_tier:
+          $ref: '#/components/schemas/TrustTierEnum'
+        interval_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        next_run_at:
+          type: string
+          format: date-time
+          nullable: true
+        max_retries:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - connector_type
+      - name
+      - platform
+    ConnectorStatusEnum:
+      enum:
+      - active
+      - pending_configuration
+      - error
+      - disabled
+      - unavailable
+      type: string
+      description: |-
+        * `active` - Active
+        * `pending_configuration` - Pending configuration
+        * `error` - Error
+        * `disabled` - Disabled
+        * `unavailable` - No supported access method
+    ConnectorTypes:
+      type: object
+      properties:
+        key:
+          type: string
+      required:
+      - key
+    Cred:
+      type: object
+      properties:
+        name:
+          type: string
+      required:
+      - name
+    CredInRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        value:
+          type: string
+          minLength: 1
+      required:
+      - name
+      - value
+    EmailRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
+    Evidence:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        original_name:
+          type: string
+          maxLength: 200
+        kind:
+          type: string
+          maxLength: 10
+        size:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        scan_status:
+          type: string
+          maxLength: 10
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - kind
+      - original_name
+      - size
+    Feed:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+        original_title:
+          type: string
+          maxLength: 500
+        summary:
+          type: string
+        summary_method:
+          type: string
+          description: extractive | llm:<model> | edited
+          maxLength: 20
+        url:
+          type: string
+        source_name:
+          type: string
+          maxLength: 160
+        source_type:
+          $ref: '#/components/schemas/SourceType446Enum'
+        source_platform:
+          type: string
+          maxLength: 40
+        author:
+          type: string
+          description: Channel / page / publisher as given by the source
+          maxLength: 160
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        collected_at:
+          type: string
+          format: date-time
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryMini'
+          readOnly: true
+        language:
+          type: string
+          maxLength: 8
+        relevance:
+          type: number
+          format: double
+          description: Probability the item is about a scam or fraud
+        confidence:
+          type: number
+          format: double
+          description: Category confidence
+        label:
+          type: string
+        verification_status:
+          $ref: '#/components/schemas/VerificationStatusEnum'
+        attributes:
+          description: platform, target_audience, method, financial_risk, warning_signs,
+            country, keywords
+        tags: {}
+        thumbnail_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 1000
+          - type: string
+            maxLength: 0
+        video_id:
+          type: string
+          maxLength: 20
+        embeddable:
+          type: boolean
+        embed_url:
+          description: Official player URL (e.g. TikTok player) when allowed
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        is_demo:
+          type: boolean
+        also_reported_by:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        evidence_refs: {}
+      required:
+      - also_reported_by
+      - category
+      - collected_at
+      - id
+      - label
+      - language
+      - original_title
+      - source_name
+      - source_platform
+      - source_type
+      - summary
+      - title
+      - url
+    FeedHome:
+      type: object
+      properties:
+        blocks:
+          type: object
+          additionalProperties: {}
+      required:
+      - blocks
+    FeedStats:
+      type: object
+      properties:
+        by_category:
+          type: array
+          items: {}
+      required:
+      - by_category
+    Guide:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        title:
+          type: string
+          maxLength: 120
+        summary:
+          type: string
+          maxLength: 300
+        situations:
+          description: 'Problem choices, e.g. [{"key": "pw_changed", "label": "Password
+            was changed"}]'
+        official_url:
+          type: string
+          format: uri
+          description: Provider's own recovery page
+          maxLength: 200
+        official_label:
+          type: string
+          maxLength: 80
+        icon:
+          type: string
+          maxLength: 40
+      required:
+      - official_url
+      - provider
+      - slug
+      - summary
+      - title
+    History:
+      type: object
+      properties:
+        to_status:
+          type: string
+          maxLength: 20
+        to_label:
+          type: string
+          readOnly: true
+        note:
+          type: string
+          description: Shown to the reporter
+          maxLength: 500
+        at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - at
+      - to_label
+      - to_status
+    InputTypeEnum:
+      enum:
+      - text
+      - url
+      - email
+      - screenshot
+      type: string
+      description: |-
+        * `text` - text
+        * `url` - url
+        * `email` - email
+        * `screenshot` - screenshot
+    Intelligence:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        summary:
+          type: string
+        explanation:
+          type: string
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryMini'
+          readOnly: true
+        warning_signs: {}
+        prevention: {}
+        source_type:
+          $ref: '#/components/schemas/IntelligenceSourceTypeEnum'
+        source_refs:
+          description: '[{"title", "url", "publisher", "date"}]'
+        source_date:
+          type: string
+          format: date
+          nullable: true
+        ai_generated:
+          type: boolean
+        ai_model:
+          type: string
+          maxLength: 80
+        generated_at:
+          type: string
+          format: date-time
+          nullable: true
+        review_status:
+          $ref: '#/components/schemas/ReviewStatusEnum'
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - category
+      - id
+      - summary
+      - title
+    IntelligenceSourceTypeEnum:
+      enum:
+      - news
+      - video
+      - community
+      - official
+      - editorial
+      type: string
+      description: |-
+        * `news` - News article
+        * `video` - YouTube video
+        * `community` - Community reports
+        * `official` - Official notice
+        * `editorial` - ScamGuard editorial
+    Job:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        key:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/JobKindEnum'
+          readOnly: true
+        target_id:
+          type: string
+          readOnly: true
+        enabled:
+          type: boolean
+        interval_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        last_run_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        next_run_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_status:
+          type: string
+          readOnly: true
+        last_error:
+          type: string
+          readOnly: true
+        consecutive_failures:
+          type: integer
+          readOnly: true
+        max_retries:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        meta:
+          readOnly: true
+          description: Quota usage and connector details
+      required:
+      - consecutive_failures
+      - id
+      - key
+      - kind
+      - last_error
+      - last_run_at
+      - last_status
+      - meta
+      - name
+      - target_id
+    JobKindEnum:
+      enum:
+      - news_source
+      - youtube_channel
+      - video_availability
+      - ai_enrichment
+      - daily_snapshot
+      type: string
+      description: |-
+        * `news_source` - News source ingestion
+        * `youtube_channel` - YouTube channel discovery
+        * `video_availability` - Video availability check
+        * `ai_enrichment` - AI enrichment of pending items
+        * `daily_snapshot` - Daily statistics snapshot
+    JobRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        enabled:
+          type: boolean
+        interval_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        next_run_at:
+          type: string
+          format: date-time
+          nullable: true
+        max_retries:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - name
+    Keyword:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        category:
+          type: string
+        term:
+          type: string
+          maxLength: 80
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+        weight:
+          type: number
+          format: double
+        is_active:
+          type: boolean
+      required:
+      - category
+      - id
+      - term
+    KeywordRequest:
+      type: object
+      properties:
+        category:
+          type: string
+          minLength: 1
+        term:
+          type: string
+          minLength: 1
+          maxLength: 80
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+        weight:
+          type: number
+          format: double
+        is_active:
+          type: boolean
+      required:
+      - category
+      - term
+    KindBa8Enum:
+      enum:
+      - guide
+      - checklist
+      - explainer
+      - faq
+      type: string
+      description: |-
+        * `guide` - Guide
+        * `checklist` - Checklist
+        * `explainer` - Explainer
+        * `faq` - FAQ
+    LanguageEnum:
+      enum:
+      - bn
+      - en
+      - any
+      type: string
+      description: |-
+        * `bn` - Bangla
+        * `en` - English
+        * `any` - Any
+    LoginRequest:
+      type: object
+      properties:
+        login:
+          type: string
+          minLength: 1
+          description: Username or email
+        password:
+          type: string
+          minLength: 1
+      required:
+      - login
+      - password
+    Me:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        email:
+          type: string
+          format: email
+          readOnly: true
+        display_name:
+          type: string
+          maxLength: 60
+        public_name:
+          type: string
+          readOnly: true
+        bio:
+          type: string
+          maxLength: 280
+        avatar:
+          type: string
+          format: uri
+          nullable: true
+        division:
+          type: string
+          maxLength: 30
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        email_verified:
+          type: boolean
+          readOnly: true
+        email_notifications:
+          type: boolean
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date_joined
+      - email
+      - email_verified
+      - id
+      - public_name
+      - role
+      - username
+    MeRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+          maxLength: 60
+        bio:
+          type: string
+          maxLength: 280
+        avatar:
+          type: string
+          format: binary
+        division:
+          type: string
+          maxLength: 30
+        email_notifications:
+          type: boolean
+    MetadataStatusEnum:
+      enum:
+      - pending
+      - ok
+      - unavailable
+      - blocked
+      - failed
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `ok` - Fetched
+        * `unavailable` - Not available without platform access
+        * `blocked` - Not allowed (robots.txt)
+        * `failed` - Failed
+    MethodEnum:
+      enum:
+      - rss
+      - api
+      - manual
+      type: string
+      description: |-
+        * `rss` - RSS feed
+        * `api` - Publisher API
+        * `manual` - Manual entry only
+    ModerationActionRequest:
+      type: object
+      properties:
+        action:
+          type: string
+          minLength: 1
+        note:
+          type: string
+          minLength: 1
+        incident:
+          type: string
+          minLength: 1
+        public_summary:
+          type: string
+          minLength: 1
+        body:
+          type: string
+          minLength: 1
+        summary:
+          type: string
+          minLength: 1
+      required:
+      - action
+    News:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        publisher:
+          type: string
+          maxLength: 120
+        title:
+          type: string
+          maxLength: 400
+        url:
+          type: string
+          format: uri
+          maxLength: 800
+        description:
+          type: string
+          description: Publisher-provided excerpt only
+        image_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 800
+          - type: string
+            maxLength: 0
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryMini'
+          readOnly: true
+        ai_summary:
+          type: string
+        warning_signs: {}
+        prevention: {}
+        ai_model:
+          type: string
+          maxLength: 80
+        ai_generated_at:
+          type: string
+          format: date-time
+          nullable: true
+        ai_label:
+          type: string
+          readOnly: true
+      required:
+      - ai_label
+      - category
+      - id
+      - title
+      - url
+    NewsSource:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        rss_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 600
+          - type: string
+            maxLength: 0
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        api_config:
+          description: 'Non-secret settings only. Secrets are read from env, e.g.
+            {"key_env": "X_API_KEY"}'
+        permission_note:
+          type: string
+          description: How reuse permission was confirmed
+          maxLength: 300
+        trust_level:
+          $ref: '#/components/schemas/TrustLevelEnum'
+        scam_filter:
+          type: boolean
+          description: Keep only items that look scam-related
+        auto_publish:
+          type: boolean
+          description: Skip manual review (high-trust sources only)
+        is_active:
+          type: boolean
+        scan_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        last_run_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        last_error:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - last_error
+      - last_run_at
+      - name
+    NewsSourceRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        rss_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 600
+          - type: string
+            maxLength: 0
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        api_config:
+          description: 'Non-secret settings only. Secrets are read from env, e.g.
+            {"key_env": "X_API_KEY"}'
+        permission_note:
+          type: string
+          description: How reuse permission was confirmed
+          maxLength: 300
+        trust_level:
+          $ref: '#/components/schemas/TrustLevelEnum'
+        scam_filter:
+          type: boolean
+          description: Keep only items that look scam-related
+        auto_publish:
+          type: boolean
+          description: Skip manual review (high-trust sources only)
+        is_active:
+          type: boolean
+        scan_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - name
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          type: string
+          maxLength: 30
+        title:
+          type: string
+          maxLength: 160
+        body:
+          type: string
+          maxLength: 500
+        link:
+          type: string
+          maxLength: 300
+        is_read:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - kind
+      - title
+    NotificationRequest:
+      type: object
+      properties:
+        kind:
+          type: string
+          minLength: 1
+          maxLength: 30
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        body:
+          type: string
+          maxLength: 500
+        link:
+          type: string
+          maxLength: 300
+        is_read:
+          type: boolean
+      required:
+      - kind
+      - title
+    PaginatedArticleListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArticleList'
+    PaginatedFeedList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Feed'
+    PaginatedIntelligenceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Intelligence'
+    PaginatedKeywordList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Keyword'
+    PaginatedNewsList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/News'
+    PaginatedNotificationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+    PaginatedPostList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Post'
+    PaginatedReportPublicList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportPublic'
+    PaginatedReviewList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
+    PaginatedSubmissionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Submission'
+    PaginatedSuspiciousURLList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SuspiciousURL'
+    PaginatedTakedownList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Takedown'
+    PaginatedTaskList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+    PaginatedVideoList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Video'
+    PatchedChannelRequest:
+      type: object
+      properties:
+        channel_id:
+          type: string
+          minLength: 1
+          description: UC… channel ID
+          maxLength: 40
+        title:
+          type: string
+          maxLength: 120
+        handle:
+          type: string
+          maxLength: 80
+        scam_filter:
+          type: boolean
+          description: Keep only scam-related uploads
+        auto_publish:
+          type: boolean
+        is_active:
+          type: boolean
+        scan_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+    PatchedConnectorRequest:
+      type: object
+      properties:
+        platform:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        connector_type:
+          type: string
+          minLength: 1
+          description: Key in apps.collector.registry
+          maxLength: 30
+        config:
+          description: Feed URL, query, channel ids… Never secrets.
+        enabled:
+          type: boolean
+        trust_tier:
+          $ref: '#/components/schemas/TrustTierEnum'
+        interval_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        next_run_at:
+          type: string
+          format: date-time
+          nullable: true
+        max_retries:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+    PatchedJobRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        enabled:
+          type: boolean
+        interval_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        next_run_at:
+          type: string
+          format: date-time
+          nullable: true
+        max_retries:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+    PatchedKeywordRequest:
+      type: object
+      properties:
+        category:
+          type: string
+          minLength: 1
+        term:
+          type: string
+          minLength: 1
+          maxLength: 80
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+        weight:
+          type: number
+          format: double
+        is_active:
+          type: boolean
+    PatchedMeRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+          maxLength: 60
+        bio:
+          type: string
+          maxLength: 280
+        avatar:
+          type: string
+          format: binary
+        division:
+          type: string
+          maxLength: 30
+        email_notifications:
+          type: boolean
+    PatchedNewsSourceRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        rss_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 600
+          - type: string
+            maxLength: 0
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        api_config:
+          description: 'Non-secret settings only. Secrets are read from env, e.g.
+            {"key_env": "X_API_KEY"}'
+        permission_note:
+          type: string
+          description: How reuse permission was confirmed
+          maxLength: 300
+        trust_level:
+          $ref: '#/components/schemas/TrustLevelEnum'
+        scam_filter:
+          type: boolean
+          description: Keep only items that look scam-related
+        auto_publish:
+          type: boolean
+          description: Skip manual review (high-trust sources only)
+        is_active:
+          type: boolean
+        scan_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+    PatchedPlatformRequest:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/PlatformKindEnum'
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        access_notes:
+          type: string
+          description: What access is required and how to get it
+        docs_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+    PatchedPolicyRequest:
+      type: object
+      properties:
+        auto_publish_enabled:
+          type: boolean
+        min_relevance_trusted:
+          type: number
+          format: double
+          description: 'Rule A: official/established sources'
+        min_relevance_ai:
+          type: number
+          format: double
+          description: 'Rule B: community/unverified sources'
+        min_relevance_store:
+          type: number
+          format: double
+          description: Below this, items are discarded as irrelevant
+        bangladesh_only:
+          type: boolean
+          description: Hold items that don't appear related to Bangladesh
+    PatchedPostRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PostKindEnum'
+        category:
+          type: string
+          minLength: 1
+          nullable: true
+        title:
+          type: string
+          maxLength: 160
+        body:
+          type: string
+          minLength: 1
+          maxLength: 6000
+        external_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        is_anonymous:
+          type: boolean
+        sensitive:
+          type: boolean
+          description: Show a content warning before the story
+        uploads:
+          type: array
+          items:
+            type: string
+            format: binary
+          writeOnly: true
+          maxItems: 4
+        linked_report:
+          type: string
+          format: uuid
+          nullable: true
+    PatchedSettingsRequest:
+      type: object
+      properties:
+        site_name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        tagline:
+          type: string
+          minLength: 1
+          maxLength: 120
+        contact_email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        footer_note:
+          type: string
+          maxLength: 300
+        auto_publish_posts:
+          type: boolean
+          description: Publish community posts without review
+        stats_disclosure:
+          type: string
+          minLength: 1
+          maxLength: 300
+    PatchedTakedownRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        content_url:
+          type: string
+          format: uri
+          minLength: 1
+          maxLength: 500
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 3000
+    PatchedThemeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        tokens: {}
+        note:
+          type: string
+          maxLength: 200
+    Platform:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        key:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/PlatformKindEnum'
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        access_notes:
+          type: string
+          description: What access is required and how to get it
+        docs_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+      required:
+      - id
+      - key
+      - kind
+      - name
+    PlatformEnum:
+      enum:
+      - facebook
+      - instagram
+      - tiktok
+      - youtube
+      - x
+      - threads
+      - telegram
+      - whatsapp
+      - reddit
+      - linkedin
+      - website
+      - other
+      type: string
+      description: |-
+        * `facebook` - Facebook
+        * `instagram` - Instagram
+        * `tiktok` - TikTok
+        * `youtube` - YouTube
+        * `x` - X (Twitter)
+        * `threads` - Threads
+        * `telegram` - Telegram
+        * `whatsapp` - WhatsApp
+        * `reddit` - Reddit
+        * `linkedin` - LinkedIn
+        * `website` - Website
+        * `other` - Other
+    PlatformKindEnum:
+      enum:
+      - news
+      - tv
+      - social
+      - video
+      - messaging
+      - search
+      - community
+      - threat_intel
+      - government
+      type: string
+      description: |-
+        * `news` - Newspaper / news portal
+        * `tv` - TV news website
+        * `social` - Social media
+        * `video` - Video platform
+        * `messaging` - Messaging platform
+        * `search` - Search / aggregator
+        * `community` - Community / forum
+        * `threat_intel` - Cybersecurity threat intelligence
+        * `government` - Government / official
+    PlatformRequest:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/PlatformKindEnum'
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        access_notes:
+          type: string
+          description: What access is required and how to get it
+        docs_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+      required:
+      - key
+      - kind
+      - name
+    Policy:
+      type: object
+      properties:
+        auto_publish_enabled:
+          type: boolean
+        min_relevance_trusted:
+          type: number
+          format: double
+          description: 'Rule A: official/established sources'
+        min_relevance_ai:
+          type: number
+          format: double
+          description: 'Rule B: community/unverified sources'
+        min_relevance_store:
+          type: number
+          format: double
+          description: Below this, items are discarded as irrelevant
+        bangladesh_only:
+          type: boolean
+          description: Hold items that don't appear related to Bangladesh
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - updated_at
+    Post:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/PostKindEnum'
+        category:
+          type: string
+          nullable: true
+        category_detail:
+          allOf:
+          - $ref: '#/components/schemas/CategoryMini'
+          readOnly: true
+        title:
+          type: string
+          maxLength: 160
+        body:
+          type: string
+          maxLength: 6000
+        external_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        youtube_id:
+          type: string
+          readOnly: true
+        is_anonymous:
+          type: boolean
+        sensitive:
+          type: boolean
+          description: Show a content warning before the story
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEd7Enum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        author:
+          type: string
+          readOnly: true
+        media:
+          type: string
+          readOnly: true
+        helpful_count:
+          type: integer
+          readOnly: true
+        comment_count:
+          type: integer
+          readOnly: true
+        is_helpful:
+          type: string
+          readOnly: true
+        is_saved:
+          type: string
+          readOnly: true
+        is_mine:
+          type: string
+          readOnly: true
+        linked_report:
+          type: string
+          format: uuid
+          nullable: true
+        linked_report_code:
+          type: string
+          readOnly: true
+        pii_flags:
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - body
+      - category_detail
+      - comment_count
+      - created_at
+      - helpful_count
+      - id
+      - is_helpful
+      - is_mine
+      - is_saved
+      - linked_report_code
+      - media
+      - pii_flags
+      - published_at
+      - status
+      - status_label
+      - youtube_id
+    PostKindEnum:
+      enum:
+      - post
+      - story
+      type: string
+      description: |-
+        * `post` - Community post
+        * `story` - Victim story
+    PostRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PostKindEnum'
+        category:
+          type: string
+          minLength: 1
+          nullable: true
+        title:
+          type: string
+          maxLength: 160
+        body:
+          type: string
+          minLength: 1
+          maxLength: 6000
+        external_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        is_anonymous:
+          type: boolean
+        sensitive:
+          type: boolean
+          description: Show a content warning before the story
+        uploads:
+          type: array
+          items:
+            type: string
+            format: binary
+          writeOnly: true
+          maxItems: 4
+        linked_report:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - body
+    ProviderEnum:
+      enum:
+      - facebook
+      - instagram
+      - gmail
+      - mfs
+      - impersonation
+      - threats
+      type: string
+      description: |-
+        * `facebook` - Facebook
+        * `instagram` - Instagram
+        * `gmail` - Gmail / Google
+        * `mfs` - bKash / Nagad / Rocket
+        * `impersonation` - Impersonation
+        * `threats` - Threats / extortion
+    PublicSource:
+      type: object
+      properties:
+        name:
+          type: string
+      required:
+      - name
+    RegisterRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        display_name:
+          type: string
+          maxLength: 60
+      required:
+      - email
+      - password
+      - username
+    ReportCreate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        category:
+          type: string
+        title:
+          type: string
+          maxLength: 160
+        description:
+          type: string
+          maxLength: 8000
+        incident_date:
+          type: string
+          format: date
+          nullable: true
+        division:
+          type: string
+          maxLength: 30
+        district:
+          type: string
+          maxLength: 40
+        location_note:
+          type: string
+          description: Approximate only
+          maxLength: 120
+        channel:
+          $ref: '#/components/schemas/ChannelEnum'
+        amount_lost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: Self-reported
+        indicator:
+          type: string
+          description: Suspicious URL / phone / account. Private by default.
+          maxLength: 300
+        display_anonymous:
+          type: boolean
+        consent_publish:
+          type: boolean
+          description: Reporter agreed to a public, redacted story
+        consent_processing:
+          type: boolean
+        guest_email:
+          description: Private. Only for status updates to guest reporters.
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEd7Enum'
+          readOnly: true
+      required:
+      - category
+      - code
+      - consent_processing
+      - description
+      - id
+      - status
+      - title
+    ReportCreateRequest:
+      type: object
+      properties:
+        category:
+          type: string
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        description:
+          type: string
+          minLength: 1
+          maxLength: 8000
+        incident_date:
+          type: string
+          format: date
+          nullable: true
+        division:
+          type: string
+          maxLength: 30
+        district:
+          type: string
+          maxLength: 40
+        location_note:
+          type: string
+          description: Approximate only
+          maxLength: 120
+        channel:
+          $ref: '#/components/schemas/ChannelEnum'
+        amount_lost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: Self-reported
+        indicator:
+          type: string
+          description: Suspicious URL / phone / account. Private by default.
+          maxLength: 300
+        display_anonymous:
+          type: boolean
+        consent_publish:
+          type: boolean
+          description: Reporter agreed to a public, redacted story
+        consent_processing:
+          type: boolean
+        guest_email:
+          description: Private. Only for status updates to guest reporters.
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        uploads:
+          type: array
+          items:
+            type: string
+            format: binary
+          writeOnly: true
+          maxItems: 5
+        website:
+          type: string
+          writeOnly: true
+          description: Honeypot. Must stay empty.
+      required:
+      - category
+      - consent_processing
+      - description
+      - title
+    ReportPrivate:
+      type: object
+      description: Full view for the reporter and moderators only.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryMini'
+          readOnly: true
+        title:
+          type: string
+          maxLength: 160
+        description:
+          type: string
+          maxLength: 8000
+        public_summary:
+          type: string
+          description: Redacted text shown publicly
+        incident_date:
+          type: string
+          format: date
+          nullable: true
+        division:
+          type: string
+          maxLength: 30
+        district:
+          type: string
+          maxLength: 40
+        location_note:
+          type: string
+          description: Approximate only
+          maxLength: 120
+        channel:
+          $ref: '#/components/schemas/ChannelEnum'
+        channel_label:
+          type: string
+          readOnly: true
+        amount_lost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: Self-reported
+        indicator:
+          type: string
+          description: Suspicious URL / phone / account. Private by default.
+          maxLength: 300
+        display_anonymous:
+          type: boolean
+        consent_publish:
+          type: boolean
+          description: Reporter agreed to a public, redacted story
+        status:
+          $ref: '#/components/schemas/StatusEd7Enum'
+        status_label:
+          type: string
+          readOnly: true
+        incident_code:
+          type: string
+          readOnly: true
+        pii_flags: {}
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+          readOnly: true
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/History'
+          readOnly: true
+        reporter_name:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        reviewed_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - category
+      - channel_label
+      - code
+      - created_at
+      - description
+      - evidence
+      - history
+      - id
+      - incident_code
+      - reporter_name
+      - status_label
+      - title
+    ReportPublic:
+      type: object
+      description: 'What anyone may see: redacted text, approximate location, no indicator,
+        no evidence.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryMini'
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        summary:
+          type: string
+          readOnly: true
+        division:
+          type: string
+          maxLength: 30
+        district:
+          type: string
+          maxLength: 40
+        channel:
+          $ref: '#/components/schemas/ChannelEnum'
+        channel_label:
+          type: string
+          readOnly: true
+        amount_lost_self_reported:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusEd7Enum'
+        status_label:
+          type: string
+          readOnly: true
+        incident_code:
+          type: string
+          readOnly: true
+        reporter_name:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount_lost_self_reported
+      - category
+      - channel_label
+      - created_at
+      - id
+      - incident_code
+      - reporter_name
+      - status_label
+      - summary
+      - title
+    ResetConfirmRequest:
+      type: object
+      properties:
+        uid:
+          type: string
+          minLength: 1
+        token:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 8
+      required:
+      - password
+      - token
+      - uid
+    Review:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+        original_title:
+          type: string
+          maxLength: 500
+        summary:
+          type: string
+        summary_method:
+          type: string
+          description: extractive | llm:<model> | edited
+          maxLength: 20
+        url:
+          type: string
+        source_name:
+          type: string
+          maxLength: 160
+        source_type:
+          $ref: '#/components/schemas/SourceType446Enum'
+        source_platform:
+          type: string
+          maxLength: 40
+        author:
+          type: string
+          description: Channel / page / publisher as given by the source
+          maxLength: 160
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        collected_at:
+          type: string
+          format: date-time
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryMini'
+          readOnly: true
+        language:
+          type: string
+          maxLength: 8
+        relevance:
+          type: number
+          format: double
+          description: Probability the item is about a scam or fraud
+        confidence:
+          type: number
+          format: double
+          description: Category confidence
+        label:
+          type: string
+        verification_status:
+          $ref: '#/components/schemas/VerificationStatusEnum'
+        attributes:
+          description: platform, target_audience, method, financial_risk, warning_signs,
+            country, keywords
+        tags: {}
+        thumbnail_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 1000
+          - type: string
+            maxLength: 0
+        video_id:
+          type: string
+          maxLength: 20
+        embeddable:
+          type: boolean
+        embed_url:
+          description: Official player URL (e.g. TikTok player) when allowed
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        is_demo:
+          type: boolean
+        also_reported_by:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        evidence_refs: {}
+        publication_status:
+          type: string
+          readOnly: true
+        original_description:
+          type: string
+          readOnly: true
+        connector_name:
+          type: string
+          readOnly: true
+          default: ''
+        trust_tier:
+          type: string
+          readOnly: true
+          default: ''
+        top_categories:
+          type: array
+          items: {}
+          readOnly: true
+        canonical_url:
+          type: string
+          format: uri
+          maxLength: 1000
+      required:
+      - also_reported_by
+      - canonical_url
+      - category
+      - collected_at
+      - connector_name
+      - id
+      - label
+      - language
+      - original_description
+      - original_title
+      - publication_status
+      - source_name
+      - source_platform
+      - source_type
+      - summary
+      - title
+      - top_categories
+      - trust_tier
+      - url
+    ReviewActionActionEnum:
+      enum:
+      - approve
+      - reject
+      - recategorize
+      - edit_summary
+      - verify
+      - dispute
+      - mark_duplicate
+      - remove
+      - restore
+      type: string
+      description: |-
+        * `approve` - approve
+        * `reject` - reject
+        * `recategorize` - recategorize
+        * `edit_summary` - edit_summary
+        * `verify` - verify
+        * `dispute` - dispute
+        * `mark_duplicate` - mark_duplicate
+        * `remove` - remove
+        * `restore` - restore
+    ReviewActionRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ReviewActionActionEnum'
+        category:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
+        summary:
+          type: string
+          maxLength: 1200
+        title:
+          type: string
+          minLength: 1
+          maxLength: 300
+        evidence:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 500
+        duplicate_of:
+          type: string
+          format: uuid
+        not_scam:
+          type: boolean
+          default: false
+        note:
+          type: string
+          maxLength: 1000
+      required:
+      - action
+    ReviewStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Pending review
+        * `approved` - Approved
+        * `rejected` - Rejected
+    RoleEnum:
+      enum:
+      - user
+      - moderator
+      - analyst
+      - admin
+      type: string
+      description: |-
+        * `user` - Registered user
+        * `moderator` - Moderator
+        * `analyst` - Research / analyst
+        * `admin` - Administrator
+    Settings:
+      type: object
+      properties:
+        site_name:
+          type: string
+          maxLength: 40
+        tagline:
+          type: string
+          maxLength: 120
+        contact_email:
+          type: string
+          format: email
+          maxLength: 254
+        footer_note:
+          type: string
+          maxLength: 300
+        auto_publish_posts:
+          type: boolean
+          description: Publish community posts without review
+        stats_disclosure:
+          type: string
+          maxLength: 300
+        homepage_published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - homepage_published_at
+      - updated_at
+    SourceType446Enum:
+      enum:
+      - news
+      - tv
+      - social
+      - video
+      - messaging
+      - search
+      - community
+      - threat_intel
+      - government
+      type: string
+      description: |-
+        * `news` - News
+        * `tv` - TV news
+        * `social` - Social media
+        * `video` - Video
+        * `messaging` - Messaging
+        * `search` - Search aggregator
+        * `community` - Community
+        * `threat_intel` - Threat intelligence
+        * `government` - Official / government
+    StatusEd7Enum:
+      enum:
+      - submitted
+      - under_review
+      - community_reported
+      - verified
+      - disputed
+      - rejected
+      - archived
+      type: string
+      description: |-
+        * `submitted` - Submitted
+        * `under_review` - Under review
+        * `community_reported` - Community reported
+        * `verified` - Verified
+        * `disputed` - Disputed
+        * `rejected` - Rejected
+        * `archived` - Archived
+    Submission:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryMini'
+          readOnly: true
+        suggested_category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryMini'
+          readOnly: true
+        submitter_name:
+          type: string
+          readOnly: true
+        code:
+          type: string
+          description: Tracking code shown to the submitter
+          maxLength: 12
+        url:
+          type: string
+          format: uri
+          maxLength: 1000
+        canonical_url:
+          type: string
+          format: uri
+          maxLength: 1000
+        platform:
+          $ref: '#/components/schemas/PlatformEnum'
+        description:
+          type: string
+          description: What the submitter says happened (private until reviewed)
+          maxLength: 3000
+        relevance:
+          type: number
+          format: double
+        language:
+          type: string
+          maxLength: 8
+        attributes: {}
+        metadata:
+          description: title, author, thumbnail, embed info from oEmbed
+        metadata_status:
+          $ref: '#/components/schemas/MetadataStatusEnum'
+        url_signals: {}
+        contact_email:
+          description: Private. Only for follow-up questions.
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        consent:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/SubmissionStatusEnum'
+        submission_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: How many people submitted this URL
+        moderator_note:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        processed_at:
+          type: string
+          format: date-time
+          nullable: true
+        reviewed_at:
+          type: string
+          format: date-time
+          nullable: true
+        submitter:
+          type: string
+          format: uuid
+          nullable: true
+        moderator:
+          type: string
+          format: uuid
+          nullable: true
+        post:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - canonical_url
+      - category
+      - code
+      - created_at
+      - description
+      - id
+      - platform
+      - submitter_name
+      - suggested_category
+      - url
+    SubmissionActionActionEnum:
+      enum:
+      - approve
+      - reject
+      - spam
+      - duplicate
+      - reprocess
+      type: string
+      description: |-
+        * `approve` - approve
+        * `reject` - reject
+        * `spam` - spam
+        * `duplicate` - duplicate
+        * `reprocess` - reprocess
+    SubmissionActionRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/SubmissionActionActionEnum'
+        title:
+          type: string
+          maxLength: 300
+        summary:
+          type: string
+          maxLength: 1200
+        category:
+          oneOf:
+          - type: string
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        note:
+          type: string
+          maxLength: 1000
+        duplicate_of:
+          type: string
+          format: uuid
+        not_scam:
+          type: boolean
+          default: false
+      required:
+      - action
+    SubmissionInRequest:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          minLength: 1
+          maxLength: 1000
+        description:
+          type: string
+          minLength: 15
+          maxLength: 2000
+        category:
+          oneOf:
+          - type: string
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        contact_email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        consent:
+          type: boolean
+        website:
+          type: string
+      required:
+      - consent
+      - description
+      - url
+    SubmissionOut:
+      type: object
+      properties:
+        code:
+          type: string
+        status:
+          type: string
+      required:
+      - code
+      - status
+    SubmissionStatusEnum:
+      enum:
+      - pending
+      - under_review
+      - approved
+      - rejected
+      - duplicate
+      - spam
+      type: string
+      description: |-
+        * `pending` - Received
+        * `under_review` - Under review
+        * `approved` - Approved
+        * `rejected` - Rejected
+        * `duplicate` - Duplicate
+        * `spam` - Spam
+    SubmissionTrack:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
+    SuspiciousURL:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        defanged:
+          type: string
+          readOnly: true
+        domain:
+          type: string
+          maxLength: 255
+        threat_type:
+          $ref: '#/components/schemas/ThreatTypeEnum'
+        target_brand:
+          type: string
+          maxLength: 60
+        bangladesh_related:
+          type: boolean
+        sources:
+          description: Feeds that listed this URL
+        first_seen:
+          type: string
+          format: date-time
+          readOnly: true
+        last_seen:
+          type: string
+          format: date-time
+          readOnly: true
+        is_online:
+          type: boolean
+          nullable: true
+      required:
+      - defanged
+      - domain
+      - first_seen
+      - id
+      - last_seen
+    SystemHealth:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+      - ok
+    Takedown:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        content_url:
+          type: string
+          format: uri
+          maxLength: 500
+        reason:
+          type: string
+          maxLength: 3000
+        status:
+          allOf:
+          - $ref: '#/components/schemas/TakedownStatusEnum'
+          readOnly: true
+        response_note:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - content_url
+      - created_at
+      - email
+      - id
+      - name
+      - reason
+      - response_note
+      - status
+    TakedownRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        content_url:
+          type: string
+          format: uri
+          minLength: 1
+          maxLength: 500
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 3000
+      required:
+      - content_url
+      - email
+      - name
+      - reason
+    TakedownStatusEnum:
+      enum:
+      - open
+      - accepted
+      - declined
+      type: string
+      description: |-
+        * `open` - Open
+        * `accepted` - Accepted
+        * `declined` - Declined
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        connector_name:
+          type: string
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          readOnly: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          $ref: '#/components/schemas/TaskStatusEnum'
+        attempt:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        triggered_by:
+          type: string
+          maxLength: 40
+        fetched:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        irrelevant:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        duplicates:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        created:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        published:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        held:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        requests:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        failed_requests:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        message:
+          type: string
+        connector:
+          type: integer
+      required:
+      - connector
+      - connector_name
+      - id
+      - started_at
+    TaskStatusEnum:
+      enum:
+      - running
+      - success
+      - partial
+      - failed
+      - pending_configuration
+      - rate_limited
+      type: string
+      description: |-
+        * `running` - Running
+        * `success` - Success
+        * `partial` - Partial
+        * `failed` - Failed
+        * `pending_configuration` - Pending configuration
+        * `rate_limited` - Rate limited
+    Theme:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ThemeStatusEnum'
+          readOnly: true
+        tokens: {}
+        note:
+          type: string
+          maxLength: 200
+        created_by:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - created_by
+      - id
+      - published_at
+      - status
+      - version
+    ThemeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        tokens: {}
+        note:
+          type: string
+          maxLength: 200
+    ThemeStatusEnum:
+      enum:
+      - draft
+      - published
+      - archived
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `published` - Published
+        * `archived` - Archived
+    ThreatTypeEnum:
+      enum:
+      - phishing
+      - malware
+      - scam
+      - unknown
+      type: string
+      description: |-
+        * `phishing` - Phishing
+        * `malware` - Malware
+        * `scam` - Scam / fraud site
+        * `unknown` - Unknown
+    TokenRequest:
+      type: object
+      properties:
+        uid:
+          type: string
+          minLength: 1
+        token:
+          type: string
+          minLength: 1
+      required:
+      - token
+      - uid
+    TrustLevelEnum:
+      enum:
+      - high
+      - medium
+      - low
+      type: string
+      description: |-
+        * `high` - High
+        * `medium` - Medium
+        * `low` - Low
+    TrustTierEnum:
+      enum:
+      - official
+      - established
+      - community
+      - unverified
+      type: string
+      description: |-
+        * `official` - Official / government warning
+        * `established` - Established news source
+        * `community` - Community / social source
+        * `unverified` - Unverified source
+    VerificationStatusEnum:
+      enum:
+      - unverified
+      - under_review
+      - verified
+      - disputed
+      - rejected
+      type: string
+      description: |-
+        * `unverified` - Unverified
+        * `under_review` - Under review
+        * `verified` - Verified
+        * `disputed` - Disputed
+        * `rejected` - Rejected
+    Video:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        video_id:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 300
+        channel_title:
+          type: string
+          maxLength: 160
+        description:
+          type: string
+        thumbnail:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        url:
+          type: string
+          readOnly: true
+        embeddable:
+          type: boolean
+        available:
+          type: boolean
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryMini'
+          readOnly: true
+        ai_summary:
+          type: string
+        warning_signs: {}
+        ai_model:
+          type: string
+          maxLength: 80
+      required:
+      - category
+      - id
+      - title
+      - url
+      - video_id
+    YTInRequest:
+      type: object
+      properties:
+        value:
+          type: string
+          minLength: 1
+      required:
+      - value
+    YTOut:
+      type: object
+      properties:
+        channel_id:
+          type: string
+      required:
+      - channel_id
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
