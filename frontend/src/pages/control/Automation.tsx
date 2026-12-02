@@ -71,7 +71,7 @@ function Sources() {
         {data?.map((s) => (
           <div key={s.id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
             <Switch checked={s.is_active} onChange={(v) => patch(s.id, { is_active: v })} label={`Activate ${s.name}`} />
-            <div className="min-w-0 flex-1"><p className="font-medium">{s.name}</p><p className="truncate text-[12px] text-muted">{s.rss_url || s.permission_note || "No feed URL"}</p></div>
+            <div className="min-w-0 flex-1 basis-48"><p className="font-medium">{s.name}</p><p className="truncate text-[12px] text-muted">{s.rss_url || s.permission_note || "No feed URL"}</p></div>
             <Badge>{s.trust_level} trust</Badge>
             <label className="flex items-center gap-2 text-[12px] text-muted">Auto-publish<Switch checked={s.auto_publish} onChange={(v) => patch(s.id, { auto_publish: v })} label="Auto-publish" /></label>
           </div>
@@ -105,7 +105,7 @@ function Channels() {
         {data?.map((c) => (
           <div key={c.id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
             <Switch checked={c.is_active} onChange={(v) => api.patch(`/admin/youtube-channels/${c.id}/`, { is_active: v }).then(refresh)} label={`Activate ${c.title || c.channel_id}`} />
-            <div className="min-w-0 flex-1"><p className="font-medium">{c.title || c.channel_id}</p><p className="truncate font-mono text-[12px] text-muted">{c.channel_id}{c.last_error && ` · ${c.last_error}`}</p></div>
+            <div className="min-w-0 flex-1 basis-48"><p className="font-medium">{c.title || c.channel_id}</p><p className="truncate font-mono text-[12px] text-muted">{c.channel_id}{c.last_error && ` · ${c.last_error}`}</p></div>
           </div>
         ))}
       </div>
@@ -120,7 +120,7 @@ export default function Automation() {
     <div className="space-y-8">
       <PageHeader eyebrow="Automation center" title="Sources and scheduled jobs" description="Jobs run on Celery beat. Failed runs retry with backoff, up to three attempts. Missing credentials show as not configured." />
       <section className="space-y-3"><h2 className="font-semibold">Jobs</h2><div className="panel">{jobs?.map((j) => <JobRow key={j.id} j={j} />)}</div></section>
-      <div className="grid gap-8 xl:grid-cols-2"><Sources /><Channels /></div>
+      <div className="grid gap-8 xl:grid-cols-2 [&>*]:min-w-0"><Sources /><Channels /></div>
     </div>
   );
 }

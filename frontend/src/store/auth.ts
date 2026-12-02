@@ -12,13 +12,31 @@ type AuthState = {
   markReady: () => void;
 };
 
+/** A non-secret hint that this browser has signed in before, so anonymous visitors skip the refresh call. */
+const HINT = "sg_has_session";
+const hint = (on: boolean) => {
+  try {
+    if (on) localStorage.setItem(HINT, "1");
+    else localStorage.removeItem(HINT);
+  } catch {
+    /* storage unavailable: fall back to always refreshing */
+  }
+};
+export const hasSessionHint = () => {
+  try {
+    return localStorage.getItem(HINT) === "1";
+  } catch {
+    return true;
+  }
+};
+
 export const useAuth = create<AuthState>((set) => ({
   access: null,
   user: null,
   ready: false,
-  setSession: (access, user) => set({ access, user }),
+  setSession: (access, user) => { hint(true); set({ access, user }); },
   setUser: (user) => set({ user }),
-  clear: () => set({ access: null, user: null }),
+  clear: () => { hint(false); set({ access: null, user: null }); },
   markReady: () => set({ ready: true }),
 }));
 

@@ -175,6 +175,7 @@ export default function Sources() {
           </table>
         </div>
       )}
+      <FacebookPanel />
       <Dialog open={!!edit} onOpenChange={(o) => !o && setEdit(null)}>
         <DialogContent title={edit?.name ?? ""}>{edit && <EditConnector c={edit} onClose={() => setEdit(null)} />}</DialogContent>
       </Dialog>
@@ -182,5 +183,49 @@ export default function Sources() {
         <DialogContent title="API credentials" className="max-w-2xl"><p className="mb-3 text-[13px] text-muted">Values are encrypted and never shown again. Environment variables always take priority.</p><Credentials /></DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+type EmbedRow = { id: number; platform: string; name: string; url: string; description: string; order: number; is_active: boolean };
+type FbStatus = { configured: boolean; max_per_day: number; recent: { post: string; title: string; fb_post_id: string; error: string; shared_at: string }[] };
+
+/** Official pages shown with the Facebook Page Plugin + status of sharing alerts to your own Facebook Page. */
+export function FacebookPanel() {
+  const qc = useQueryClient();
+  const { data: rows } = useQuery({ queryKey: ["admin-embeds"], queryFn: () => api.get<EmbedRow[]>("/admin/social-embeds/").then((r) => r.data) });
+  const { data: fb } = useQuery({ queryKey: ["admin-facebook"], queryFn: () => api.get<FbStatus>("/admin/facebook/").then((r) => r.data) });
+  const [name, setName] = useState("");
+  const [url, setUrl] = useState("");
+  const add = useMutation({
+    mutationFn: () => api.post("/admin/social-embeds/", { platform: "facebook", name, url, description: "", order: (rows?.length ?? 0) + 1, is_active: true }),
+    onSuccess: () => { setName(""); setUrl(""); qc.invalidateQueries({ queryKey: ["admin-embeds"] }); toast.success("Page added"); },
+    onError: (e: unknown) => toast.error(JSON.stringify((e as { response?: { data?: unknown } }).response?.data ?? "Failed")),
+  });
+  const del = useMutation({ mutationFn: (id: number) => api.delete(`/admin/social-embeds/${id}/`), onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-embeds"] }) });
+  return (
+    <section className="panel space-y-4 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">Facebook</h2>
+        <Badge tone={fb?.configured ? "primary" : "neutral"}>{fb?.configured ? `Sharing to your Page (max ${fb.max_per_day}/day)` : "Page sharing off: set META_PAGE_ID + META_PAGE_ACCESS_TOKEN"}</Badge>
+      </div>
+      <p className="text-[13px] text-muted">Official public pages shown on /sources with Facebook's Page Plugin. Nothing is collected from them.</p>
+      <ul className="divide-y divide-border">
+        {rows?.map((r) => (
+          <li key={r.id} className="flex items-center gap-3 py-2 text-sm">
+            <span className="min-w-0 flex-1 truncate"><b>{r.name}</b> <span className="text-muted">{r.url}</span></span>
+            <Button size="sm" variant="ghost" onClick={() => del.mutate(r.id)}>Remove</Button>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap gap-2">
+        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Page name" className="h-9 w-48" />
+        <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.facebook.com/…" className="h-9 min-w-0 flex-1" />
+        <Button size="sm" disabled={!name.trim() || !url.trim()} loading={add.isPending} onClick={() => add.mutate()}>Add page</Button>
+      </div>
+      {fb?.recent.length ? (
+        <div><p className="mb-1 text-[12.5px] font-medium">Recently shared</p>
+          <ul className="space-y-1 text-[12.5px]">{fb.recent.slice(0, 5).map((s) => <li key={s.post} className={s.error ? "text-danger" : "text-muted"}>{s.title}{s.error ? ` · ${s.error}` : ""}</li>)}</ul></div>
+      ) : null}
+    </section>
   );
 }

@@ -7,7 +7,7 @@ import { ArticleCard, ReportCard } from "@/features/cards";
 import { PostCard } from "@/features/community/PostCard";
 import { FeedCard, LabelBadge, SOURCE_TYPE, SourceLine, UrlRow, VideoCard } from "@/features/feed/FeedCard";
 import { PixelField } from "@/features/feed/Pixels";
-import { FinalCta, HowItWorks, LuxHero, SourcesMarquee } from "@/features/home/Showcase";
+import { FinalCta, HowItWorks, LuxHero, NetworkSection, SourcesMarquee } from "@/features/home/Showcase";
 import { Story } from "@/features/home/Story";
 import { compact } from "@/lib/utils";
 import { useArticles, useFeedHome, usePosts, usePublicReports, useRecoveryGuides, useSiteConfig } from "@/services/queries";
@@ -150,7 +150,7 @@ function SourceWise({ s, d }: P) {
         {d.by_source.map((src) => {
           const T = SOURCE_TYPE[src.source_type] ?? SOURCE_TYPE.news;
           return (
-            <div key={src.source_name} className="panel w-[300px] shrink-0 snap-start p-5">
+            <div key={`${src.source_name}-${src.source_type}`} className="panel w-[300px] shrink-0 snap-start p-5">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <p className="flex min-w-0 items-center gap-2 font-semibold"><T.icon className="size-4 shrink-0 text-secondary" /><span className="truncate">{src.source_name}</span></p>
                 <span className="font-mono text-[11px] text-muted">{src.n}</span>
@@ -282,7 +282,7 @@ function Assistant({ s }: P) {
 }
 
 const SECTIONS: Record<string, (p: P) => JSX.Element | null> = {
-  hero: Hero, sources_marquee: () => <SourcesMarquee />, story: () => <Story />, how_it_works: () => <HowItWorks />, final_cta: () => <FinalCta />, quick_stats: QuickStats, latest_alerts: LatestAlerts, trending_categories: Trending, ai_detected: AiDetected,
+  hero: Hero, sources_marquee: () => <SourcesMarquee />, story: () => <Story />, how_it_works: () => <HowItWorks />, source_network: () => <NetworkSection />, final_cta: () => <FinalCta />, quick_stats: QuickStats, latest_alerts: LatestAlerts, trending_categories: Trending, ai_detected: AiDetected,
   news: News, videos: Videos, source_wise: SourceWise, most_reported: MostReported, suspicious_urls: SuspiciousUrls,
   recent_reports: RecentReports, victim_stories: VictimStories, guides: Guides, recovery: Recovery, assistant: Assistant,
 };

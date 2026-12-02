@@ -20,7 +20,7 @@ from apps.moderation.services import audit
 from apps.scams.models import PublishingPolicy, ScamKeyword, ScamPost
 
 from . import credentials
-from .models import SourceConnector, SourcePlatform
+from .models import SocialEmbed, SourceConnector, SourcePlatform
 
 SECRET_HINT = ("key", "token", "secret", "password")
 
@@ -207,6 +207,9 @@ def _credential_names():
             names.setdefault(n, []).append(cls.label)
     for n in ("ANTHROPIC_API_KEY",):
         names.setdefault(n, ["AI summaries (optional)"])
+    for n in ("META_PAGE_ID", "META_PAGE_ACCESS_TOKEN"):
+        names.setdefault(n, ["Share top alerts to your own Facebook Page"])
+    names.setdefault("META_OEMBED_TOKEN", ["Facebook/Instagram previews for submitted links"])
     return names
 
 
@@ -318,9 +321,67 @@ def system_health(request):
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def public_sources(request):
-    """Transparency list for the About page: what ScamGuard monitors and whether each source is working."""
-    rows = SourceConnector.objects.select_related("platform").order_by("platform__kind", "platform__name", "name")
-    return Response([{"platform": c.platform.name, "kind": c.platform.kind, "name": c.name, "status": c.status,
-                      "enabled": c.enabled, "trust": c.trust_tier, "last_success_at": c.last_success_at,
-                      "website": c.platform.website, "note": c.platform.access_notes if c.status in ("unavailable", "pending_configuration") else ""}
-                     for c in rows])
+    """Transparency list (About page, Source network): what ScamGuard monitors, whether each source is working,
+    how much it has contributed, and its latest published items. No secrets or configs are exposed."""
+    from django.core.cache import cache
+
+    data = cache.get("sg:public-sources")
+    if data is None:
+        rows = SourceConnector.objects.select_related("platform").order_by("platform__kind", "platform__name", "name")
+        latest = {}
+        for key in {c.platform.key for c in rows}:
+            latest[key] = [{"id": str(p.pk), "title": p.generated_title, "published_at": p.published_at, "video_id": p.video_id}
+                           for p in ScamPost.objects.filter(publication_status="published", source_platform=key)
+                           .order_by("-published_at").only("id", "generated_title", "published_at", "video_id")[:3]]
+        data = [{"id": c.pk, "platform": c.platform.name, "platform_key": c.platform.key, "kind": c.platform.kind, "name": c.name,
+                 "type": c.connector_type, "label": getattr(REGISTRY.get(c.connector_type), "label", c.connector_type),
+                 "status": c.status, "enabled": c.enabled, "trust": c.trust_tier, "interval_minutes": c.interval_minutes,
+                 "last_success_at": c.last_success_at, "total_collected": c.total_collected, "total_published": c.total_published,
+                 "website": c.platform.website, "latest": latest.get(c.platform.key, []),
+                 "note": c.platform.access_notes if c.status in ("unavailable", "pending_configuration") else ""} for c in rows]
+        cache.set("sg:public-sources", data, 120)
+    return Response(data)
+
+
+class SocialEmbedSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SocialEmbed
+        fields = ["id", "platform", "name", "url", "description", "order", "is_active"]
+
+    def validate(self, d):
+        url = d.get("url", getattr(self.instance, "url", ""))
+        plat = d.get("platform", getattr(self.instance, "platform", "facebook"))
+        hosts = {"facebook": ("facebook.com",), "youtube": ("youtube.com",)}[plat]
+        from urllib.parse import urlparse
+
+        host = (urlparse(url).hostname or "").lower()
+        if not any(host == h or host.endswith("." + h) for h in hosts):
+            raise serializers.ValidationError({"url": f"Use a public {plat} URL."})
+        return d
+
+
+@extend_schema(responses=SocialEmbedSerializer(many=True))
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def public_embeds(request):
+    return Response(SocialEmbedSerializer(SocialEmbed.objects.filter(is_active=True), many=True).data)
+
+
+class SocialEmbedViewSet(viewsets.ModelViewSet):
+    serializer_class = SocialEmbedSerializer
+    permission_classes = [IsAdminRole]
+    pagination_class = None
+    queryset = SocialEmbed.objects.all()
+
+
+@extend_schema(responses=inline_serializer("FacebookStatus", {"configured": serializers.BooleanField()}))
+@api_view(["GET"])
+@permission_classes([IsAdminRole])
+def facebook_status(request):
+    from . import facebook
+    from .models import FacebookShare
+
+    return Response({"configured": facebook.configured(),
+                     "max_per_day": getattr(settings, "META_PAGE_MAX_POSTS_PER_DAY", 6),
+                     "recent": [{"post": str(s.post_id), "title": s.post.generated_title, "fb_post_id": s.fb_post_id,
+                                 "error": s.error, "shared_at": s.shared_at} for s in FacebookShare.objects.select_related("post")[:20]]})

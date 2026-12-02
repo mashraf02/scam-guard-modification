@@ -4,7 +4,7 @@ import { Toaster } from "sonner";
 import { refreshSession } from "@/lib/api";
 import { applyTheme, cachedTheme } from "@/lib/theme";
 import { useSiteConfig } from "@/services/queries";
-import { useAuth } from "@/store/auth";
+import { hasSessionHint, useAuth } from "@/store/auth";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,7 +26,8 @@ function ThemeSync() {
 
 function SessionBootstrap() {
   useEffect(() => {
-    refreshSession().finally(() => useAuth.getState().markReady());
+    if (hasSessionHint()) refreshSession().finally(() => useAuth.getState().markReady());
+    else useAuth.getState().markReady(); // anonymous visitor: no pointless 401 refresh request
   }, []);
   return null;
 }

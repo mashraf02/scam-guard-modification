@@ -1,7 +1,7 @@
 import {
   Bell, BookOpen, Bot, ChartNoAxesColumn, ChevronDown, FileWarning, Flag, LayoutDashboard, LifeBuoy, LogOut, Menu as MenuIcon,
   MessagesSquare, Newspaper, Radar, ScanSearch, Search, ShieldCheck, Tv, User as UserIcon, Users,
-  Briefcase, Fish, Globe, Link2, Send, Siren, TrendingUp, Wallet,
+  Briefcase, Fish, Globe, Link2, Orbit, Send, Siren, TrendingUp, Wallet,
 } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -19,6 +19,7 @@ export const NAV = [
     { to: "/scam-news", label: "Scam news", desc: "Newspapers and TV, filtered to fraud", icon: Newspaper },
     { to: "/social-feed", label: "Social media feed", desc: "Community warnings, labelled until reviewed", icon: MessagesSquare },
     { to: "/videos", label: "Scam videos", desc: "TV reports from YouTube, play on site", icon: Tv },
+    { to: "/sources", label: "Live source network", desc: "News, TV, YouTube, Facebook and feeds in 3D", icon: Orbit },
   ]},
   { label: "Scam types", items: [
     { to: "/financial-fraud", label: "Financial fraud", desc: "bKash, Nagad, Rocket, OTP, loans", icon: Wallet },

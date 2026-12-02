@@ -40,6 +40,7 @@ const SuspiciousWebsites = p(() => import("@/pages/feed/SuspiciousWebsites"));
 const PhishingAlerts = p(() => import("@/pages/feed/PhishingAlerts"));
 const About = p(() => import("@/pages/feed/About"));
 const SubmitLink = p(() => import("@/pages/feed/SubmitLink"));
+const SourcesPage = p(() => import("@/pages/feed/Sources"));
 const ControlSubmissions = p(() => import("@/pages/control/Submissions"));
 const ControlSources = p(() => import("@/pages/control/Sources"));
 const ControlReview = p(() => import("@/pages/control/Review"));
@@ -150,6 +151,7 @@ export default function App() {
           <Route path="check-url" element={<CheckUrl />} />
           <Route path="about" element={<About />} />
           <Route path="submit-link" element={<SubmitLink />} />
+          <Route path="sources" element={<SourcesPage />} />
           <Route path="news" element={<NewsPage />} />
           <Route path="news/archive" element={<NewsPage />} />
           <Route path="videos/archive" element={<Videos />} />

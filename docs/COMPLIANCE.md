@@ -41,6 +41,8 @@ is `backend/apps/collector/webpolicy.py`.
 | OpenPhish, Phishing.Database, PhishStats | Public feeds within their published limits (PhishStats: 50 requests/day anonymous; we use 4) | Community threat-intel feeds |
 | URLhaus, ThreatFox, PhishTank, VirusTotal, Safe Browsing | Official APIs with free keys | Terms accepted when the key is created |
 | YouTube | Public channel Atom feeds; embeds via `youtube-nocookie.com`; optional Data API | Official feed and embed mechanisms |
+| Facebook official Pages | Facebook Page Plugin, loaded by the visitor's browser; nothing stored | Meta's own embed tool for any public Page |
+| Your own Facebook Page | Graph API with your Page token, capped per day | You administer the Page |
 | Facebook, Instagram, Threads, X, TikTok, Telegram | Official APIs only, after app review/approval | Pending until you hold the access |
 | Mastodon | Public hashtag timelines via the official API, public posts only | Public by the poster's choice; API documented for this |
 | Bluesky | Official AT Protocol search with your app password | Official API |

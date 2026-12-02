@@ -49,6 +49,7 @@ admin_router.register("news-sources", integ.NewsSourceViewSet, basename="news-so
 admin_router.register("youtube-channels", integ.ChannelViewSet, basename="youtube-channel")
 admin_router.register("connectors", src.ConnectorViewSet, basename="connector")
 admin_router.register("platforms", src.PlatformViewSet, basename="platform")
+admin_router.register("social-embeds", src.SocialEmbedViewSet, basename="social-embed")
 admin_router.register("collector-tasks", src.TaskViewSet, basename="collector-task")
 admin_router.register("keywords", src.KeywordViewSet, basename="keyword")
 admin_router.register("review", scams.ReviewViewSet, basename="review")
@@ -75,6 +76,8 @@ api_v1 = [
     path("feed-stats/", scams.feed_stats),
     path("check-url/", url_views.check_url),
     path("sources/", src.public_sources),
+    path("social-embeds/", src.public_embeds),
+    path("admin/facebook/", src.facebook_status),
     path("link-submissions/", subs.submit_link),
     path("link-submissions/track/", subs.track_link),
     path("admin/connector-types/", src.connector_types),

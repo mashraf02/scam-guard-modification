@@ -60,5 +60,5 @@ class V6Tests(APITest):
                                 {"key": "quick_stats", "title": "Stats", "is_enabled": True}]
         s.save()
         keys = [x["key"] for x in self.c.get("/api/v1/site-config/").json()["homepage"]]
-        self.assertEqual(keys[:5], ["hero", "sources_marquee", "story", "how_it_works", "quick_stats"])
+        self.assertEqual(keys[:6], ["hero", "sources_marquee", "story", "how_it_works", "source_network", "quick_stats"])
         self.assertEqual(keys[-1], "final_cta")

@@ -7,6 +7,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { PixelField } from "@/features/feed/Pixels";
 import { Phone, type Screen } from "@/features/home/Phone";
+import { usePlatformNodes } from "@/features/network/data";
+import { Legend, SourceNetwork } from "@/features/network/SourceNetwork";
 import { api } from "@/lib/api";
 import { compact } from "@/lib/utils";
 import type { FeedHome } from "@/types/api";
@@ -147,6 +149,27 @@ export function FinalCta() {
             <Button asChild size="lg" variant="secondary" className="w-full md:w-64"><Link to="/submit-link">Report a scam post</Link></Button>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+
+export function NetworkSection() {
+  const { nodes } = usePlatformNodes();
+  return (
+    <section className="ink grain relative overflow-hidden">
+      <div className="glow absolute inset-0 opacity-80" />
+      <div className="relative mx-auto grid max-w-7xl gap-6 px-4 py-16 sm:px-6 lg:grid-cols-[0.85fr_1.4fr] lg:items-center">
+        <div>
+          <p className="eyebrow mb-4 !text-[var(--sg-secondary)]">Live source network</p>
+          <h2 className="display-lg text-white">Watching all of it,<br />all the time.</h2>
+          <p className="ink-muted mt-5 max-w-md text-[16px]">Newspapers, TV, YouTube, Facebook pages, community forums and global phishing feeds, each one a live dot.
+            The bright ones are sending what they find to ScamGuard right now.</p>
+          <Legend nodes={nodes} className="mt-7 text-white/85" />
+          <Button asChild size="lg" className="mt-8"><Link to="/sources">Explore every source <ArrowRight /></Link></Button>
+        </div>
+        <SourceNetwork className="h-[380px] sm:h-[520px]" />
       </div>
     </section>
   );

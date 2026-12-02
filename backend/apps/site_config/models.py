@@ -72,6 +72,7 @@ SECTION_KEYS = [
     ("sources_marquee", "Sources being watched"),
     ("story", "Story: how ScamGuard keeps you safe"),
     ("how_it_works", "Watch, understand, warn"),
+    ("source_network", "Live source network (3D)"),
     ("quick_stats", "Quick statistics"),
     ("latest_alerts", "Latest collected scam alerts"),
     ("trending_categories", "Trending scam categories"),

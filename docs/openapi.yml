@@ -390,6 +390,20 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/admin/facebook/:
+    get:
+      operationId: admin_facebook_retrieve
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FacebookStatus'
+          description: ''
   /api/v1/admin/integrations/status/:
     get:
       operationId: admin_integrations_status_retrieve
@@ -1295,6 +1309,160 @@ paths:
               schema:
                 $ref: '#/components/schemas/Review'
           description: ''
+  /api/v1/admin/social-embeds/:
+    get:
+      operationId: admin_social_embeds_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SocialEmbed'
+          description: ''
+    post:
+      operationId: admin_social_embeds_create
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialEmbedRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SocialEmbedRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SocialEmbedRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialEmbed'
+          description: ''
+  /api/v1/admin/social-embeds/{id}/:
+    get:
+      operationId: admin_social_embeds_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this social embed.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialEmbed'
+          description: ''
+    put:
+      operationId: admin_social_embeds_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this social embed.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialEmbedRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SocialEmbedRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SocialEmbedRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialEmbed'
+          description: ''
+    patch:
+      operationId: admin_social_embeds_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this social embed.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSocialEmbedRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSocialEmbedRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSocialEmbedRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialEmbed'
+          description: ''
+    delete:
+      operationId: admin_social_embeds_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this social embed.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/admin/submissions/:
     get:
       operationId: admin_submissions_list
@@ -3508,11 +3676,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/Theme'
           description: ''
+  /api/v1/social-embeds/:
+    get:
+      operationId: social_embeds_list
+      tags:
+      - social-embeds
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SocialEmbed'
+          description: ''
   /api/v1/sources/:
     get:
       operationId: sources_list
-      description: 'Transparency list for the About page: what ScamGuard monitors
-        and whether each source is working.'
+      description: |-
+        Transparency list (About page, Source network): what ScamGuard monitors, whether each source is working,
+        how much it has contributed, and its latest published items. No secrets or configs are exposed.
       tags:
       - sources
       security:
@@ -4474,6 +4660,13 @@ components:
       - kind
       - original_name
       - size
+    FacebookStatus:
+      type: object
+      properties:
+        configured:
+          type: boolean
+      required:
+      - configured
     Feed:
       type: object
       properties:
@@ -5834,6 +6027,31 @@ components:
           type: string
           minLength: 1
           maxLength: 300
+    PatchedSocialEmbedRequest:
+      type: object
+      properties:
+        platform:
+          $ref: '#/components/schemas/SocialEmbedPlatformEnum'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        url:
+          type: string
+          format: uri
+          minLength: 1
+          description: Public page URL, e.g. https://www.facebook.com/PCSW.PHQ
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 240
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_active:
+          type: boolean
     PatchedTakedownRequest:
       type: object
       properties:
@@ -5903,34 +6121,6 @@ components:
       - key
       - kind
       - name
-    PlatformEnum:
-      enum:
-      - facebook
-      - instagram
-      - tiktok
-      - youtube
-      - x
-      - threads
-      - telegram
-      - whatsapp
-      - reddit
-      - linkedin
-      - website
-      - other
-      type: string
-      description: |-
-        * `facebook` - Facebook
-        * `instagram` - Instagram
-        * `tiktok` - TikTok
-        * `youtube` - YouTube
-        * `x` - X (Twitter)
-        * `threads` - Threads
-        * `telegram` - Telegram
-        * `whatsapp` - WhatsApp
-        * `reddit` - Reddit
-        * `linkedin` - LinkedIn
-        * `website` - Website
-        * `other` - Other
     PlatformKindEnum:
       enum:
       - news
@@ -6777,6 +6967,72 @@ components:
       required:
       - homepage_published_at
       - updated_at
+    SocialEmbed:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        platform:
+          $ref: '#/components/schemas/SocialEmbedPlatformEnum'
+        name:
+          type: string
+          maxLength: 120
+        url:
+          type: string
+          format: uri
+          description: Public page URL, e.g. https://www.facebook.com/PCSW.PHQ
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 240
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_active:
+          type: boolean
+      required:
+      - id
+      - name
+      - url
+    SocialEmbedPlatformEnum:
+      enum:
+      - facebook
+      - youtube
+      type: string
+      description: |-
+        * `facebook` - Facebook Page
+        * `youtube` - YouTube channel
+    SocialEmbedRequest:
+      type: object
+      properties:
+        platform:
+          $ref: '#/components/schemas/SocialEmbedPlatformEnum'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        url:
+          type: string
+          format: uri
+          minLength: 1
+          description: Public page URL, e.g. https://www.facebook.com/PCSW.PHQ
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 240
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_active:
+          type: boolean
+      required:
+      - name
+      - url
     SourceType446Enum:
       enum:
       - news
@@ -6848,7 +7104,7 @@ components:
           format: uri
           maxLength: 1000
         platform:
-          $ref: '#/components/schemas/PlatformEnum'
+          $ref: '#/components/schemas/SubmissionPlatformEnum'
         description:
           type: string
           description: What the submitter says happened (private until reviewed)
@@ -7004,6 +7260,34 @@ components:
       required:
       - code
       - status
+    SubmissionPlatformEnum:
+      enum:
+      - facebook
+      - instagram
+      - tiktok
+      - youtube
+      - x
+      - threads
+      - telegram
+      - whatsapp
+      - reddit
+      - linkedin
+      - website
+      - other
+      type: string
+      description: |-
+        * `facebook` - Facebook
+        * `instagram` - Instagram
+        * `tiktok` - TikTok
+        * `youtube` - YouTube
+        * `x` - X (Twitter)
+        * `threads` - Threads
+        * `telegram` - Telegram
+        * `whatsapp` - WhatsApp
+        * `reddit` - Reddit
+        * `linkedin` - LinkedIn
+        * `website` - Website
+        * `other` - Other
     SubmissionStatusEnum:
       enum:
       - pending

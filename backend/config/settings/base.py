@@ -182,6 +182,7 @@ CELERY_BEAT_SCHEDULE = {
     "dispatch-due-connectors": {"task": "apps.collector.tasks.dispatch_due_connectors", "schedule": 60.0},
     "retry-unprocessed-submissions": {"task": "apps.scams.tasks.retry_unprocessed_submissions", "schedule": 600.0},
     "recover-stale-collector-runs": {"task": "apps.collector.tasks.recover_stale_runs", "schedule": 900.0},
+    "share-alerts-to-facebook-page": {"task": "apps.sources.tasks.share_to_facebook", "schedule": 3600.0},
 }
 # Celery keeps the schedule in code and each connector's next_run_at in PostgreSQL,
 # so monitoring resumes automatically after a restart.
@@ -207,6 +208,8 @@ CLASSIFIER_MODEL_DIR = Path(env("CLASSIFIER_MODEL_DIR", BASE_DIR / "classifier_m
 CONNECTOR_ALERT_AFTER_FAILURES = int(env("CONNECTOR_ALERT_AFTER_FAILURES", "3"))
 # Every collecting connector runs at least this often (minutes). Default: hourly.
 COLLECTION_INTERVAL_MINUTES = int(env("COLLECTION_INTERVAL_MINUTES", "60"))
+# Sharing to ScamGuard's own Facebook Page (needs META_PAGE_ID + META_PAGE_ACCESS_TOKEN)
+META_PAGE_MAX_POSTS_PER_DAY = int(env("META_PAGE_MAX_POSTS_PER_DAY", "6"))
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", "")
 ANTHROPIC_MODEL = env("ANTHROPIC_MODEL", "claude-haiku-5-5")
 YOUTUBE_API_KEY = env("YOUTUBE_API_KEY", "")

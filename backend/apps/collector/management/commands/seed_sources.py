@@ -227,6 +227,19 @@ class Command(BaseCommand):
         C(nl, "Newsletters · Google Alerts & publishers", "email_newsletter", trust="community", interval=30,
           config={"folder": "Alerts", "allowed_senders": ["googlealerts-noreply@google.com"], "require_auth": True})
 
+        # ---- Official pages shown with each platform's own embed plugin (nothing is collected from them)
+        from apps.sources.models import SocialEmbed
+
+        for i, (plat, name, url, desc) in enumerate([
+            ("facebook", "Police Cyber Support for Women (PCSW)", "https://www.facebook.com/PCSW.PHQ",
+             "Bangladesh Police's all-women cyber support wing. Hotline 01320000888."),
+            ("facebook", "BGD e-GOV CIRT", "https://www.facebook.com/bgdegovcirt",
+             "Bangladesh's national computer incident response team: advisories and alerts."),
+            ("facebook", "bKash", "https://www.facebook.com/bKashlimited",
+             "bKash's official page. Offers are only announced through official channels."),
+        ]):
+            SocialEmbed.objects.get_or_create(url=url, defaults={"platform": plat, "name": name, "description": desc, "order": i})
+
         n = SourceConnector.objects.count()
         by = {s: SourceConnector.objects.filter(status=s).count() for s, _ in SourceConnector.STATUS}
         if opts["verbosity"]:

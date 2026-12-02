@@ -74,17 +74,19 @@ export function Field({ label, hint, error, children, htmlFor, optional }: {
   );
 }
 
-export function Checkbox({ label, description, className, ...p }: React.InputHTMLAttributes<HTMLInputElement> & { label: React.ReactNode; description?: string }) {
-  return (
+// forwardRef so react-hook-form's register() can read the checkbox (it was silently ignored before).
+export const Checkbox = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { label: React.ReactNode; description?: string }>(
+  ({ label, description, className, ...p }, ref) => (
     <label className={cn("flex cursor-pointer items-start gap-3 rounded-sg border border-border bg-surface-2/40 p-3 hover:border-primary/40", className)}>
-      <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[var(--sg-primary)]" {...p} />
+      <input ref={ref} type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[var(--sg-primary)]" {...p} />
       <span className="space-y-0.5">
         <span className="block text-sm text-foreground">{label}</span>
         {description && <span className="block text-[12.5px] text-muted">{description}</span>}
       </span>
     </label>
-  );
-}
+  ),
+);
+Checkbox.displayName = "Checkbox";
 
 export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
@@ -99,10 +101,10 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
   value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; className?: string; label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn("inline-flex rounded-sg border border-border bg-surface p-0.5", className)}>
+    <div role="radiogroup" aria-label={label} className={cn("no-scrollbar inline-flex max-w-full overflow-x-auto rounded-sg border border-border bg-surface p-0.5", className)}>
       {options.map((o) => (
         <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
-          className={cn("rounded-[calc(var(--sg-radius)*0.7)] px-3 py-1.5 text-[13px] font-medium transition-colors",
+          className={cn("shrink-0 whitespace-nowrap rounded-[calc(var(--sg-radius)*0.7)] px-3 py-1.5 text-[13px] font-medium transition-colors",
             value === o.value ? "bg-surface-2 text-foreground shadow-[inset_0_0_0_1px_var(--sg-border)]" : "text-muted hover:text-foreground")}>
           {o.label}
         </button>

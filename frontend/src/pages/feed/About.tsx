@@ -39,7 +39,7 @@ export default function About() {
           <div className="grid gap-6 lg:grid-cols-2">{Object.entries(groups).map(([kind, rows]) => {
             const K = SOURCE_TYPE[kind] ?? SOURCE_TYPE.news;
             return (
-              <div key={kind} className="panel p-5">
+              <div key={kind} className="panel min-w-0 p-5">
                 <h3 className="mb-3 flex items-center gap-2 font-semibold"><K.icon className="size-4 text-secondary" />{K.label === "Threat feed" ? "Cybersecurity feeds" : K.label === "Official" ? "Official & government" : `${K.label} sources`}</h3>
                 <ul className="divide-y divide-border">{rows.map((s) => {
                   const st = s.status === "active" && !s.last_success_at ? { label: "Scheduled", tone: "neutral" as const, icon: Zap } : STATUS[s.status] ?? STATUS.disabled;

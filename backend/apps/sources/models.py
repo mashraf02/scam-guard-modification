@@ -92,3 +92,34 @@ class Credential(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class SocialEmbed(models.Model):
+    """Official public pages shown on the site with the platform's own embed plugin (e.g. Facebook Page Plugin).
+    Nothing is collected or stored from these pages: the visitor's browser loads them straight from the platform."""
+
+    PLATFORMS = [("facebook", "Facebook Page"), ("youtube", "YouTube channel")]
+    platform = models.CharField(max_length=12, choices=PLATFORMS, default="facebook")
+    name = models.CharField(max_length=120)
+    url = models.URLField(help_text="Public page URL, e.g. https://www.facebook.com/PCSW.PHQ")
+    description = models.CharField(max_length=240, blank=True)
+    order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "name"]
+
+    def __str__(self):
+        return self.name
+
+
+class FacebookShare(models.Model):
+    """A published ScamGuard alert shared to ScamGuard's OWN Facebook Page via the Graph API."""
+
+    post = models.OneToOneField("scams.ScamPost", on_delete=models.CASCADE, related_name="facebook_share")
+    fb_post_id = models.CharField(max_length=80, blank=True)
+    error = models.CharField(max_length=300, blank=True)
+    shared_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-shared_at"]

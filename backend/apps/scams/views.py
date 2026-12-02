@@ -2,7 +2,7 @@
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Max, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
@@ -105,7 +105,8 @@ def feed_home(request):
     week = timezone.now() - timedelta(days=7)
     trending = (pub.filter(collected_at__gte=week, category__isnull=False).values("category__slug", "category__name",
                 "category__icon", "category__color").annotate(n=Count("id")).order_by("-n")[:8])
-    by_source = list(pub.values("source_name", "source_type").annotate(n=Count("id")).order_by("-n")[:8])
+    # One card per source name (a source can appear under several source types).
+    by_source = list(pub.values("source_name").annotate(n=Count("id"), source_type=Max("source_type")).order_by("-n")[:8])
     for s in by_source:
         s["latest"] = _mini(pub.filter(source_name=s["source_name"])[:2])
     reported = (ScamReport.objects.exclude(status__in=["rejected", "archived"]).values("category__slug", "category__name")
