@@ -28,7 +28,7 @@ It combines community scam reporting (with private evidence quarantine and PII r
 
 | Layer | Technologies |
 |---|---|
-| **Backend** | Python 3.12, Django 5.1, Django REST Framework, SimpleJWT (in-memory access + `httpOnly` cookie refresh), `drf-spectacular` (OpenAPI/Swagger), Gunicorn |
+| **Backend** | Python 3.12+, Django 5.2, Django REST Framework, SimpleJWT (in-memory access + `httpOnly` cookie refresh), `drf-spectacular` (OpenAPI/Swagger), Gunicorn |
 | **Task Queue & Cache** | Celery 5.4 (Worker + Beat), Redis 7 |
 | **Database** | PostgreSQL 16 (Docker/production), SQLite (local development) |
 | **ML & NLP** | `scikit-learn` (TF-IDF + Logistic Regression), `joblib`, extractive summarization, optional Anthropic Claude / local Ollama |

@@ -2,18 +2,43 @@ import re
 
 from django.core import mail
 
+from apps.accounts.models import User
+
 from .base import APITest
 
 
 class AuthTests(APITest):
     def test_register_sets_refresh_cookie_and_sends_verification(self):
         r = self.c.post("/api/v1/auth/register/", {"username": "newbie", "email": "N@Example.com",
-                                                   "password": "Another-g00d-pass"}, format="json")
+                                                   "password": "Another-g00d-pass", "role": "admin"}, format="json")
         self.assertEqual(r.status_code, 201)
         self.assertIn("access", r.data)
         self.assertTrue(r.cookies["sg_refresh"]["httponly"])
         self.assertEqual(r.data["user"]["email"], "n@example.com")
+        self.assertEqual(r.data["user"]["role"], "user")
         self.assertEqual(len(mail.outbox), 1)
+
+    def test_admin_can_create_moderator_and_analyst_accounts(self):
+        admin = User.objects.create_superuser("site-admin", "site-admin@example.com", "Admin-pass-123!")
+        self.c.force_login(admin)
+
+        response = self.c.get("/django-admin/accounts/user/")
+        self.assertEqual(response.status_code, 200)
+
+        for role in ("moderator", "analyst"):
+            username = f"new-{role}"
+            response = self.c.post("/django-admin/accounts/user/add/", {
+                "username": username,
+                "email": f"{username}@example.com",
+                "role": role,
+                "password1": "Create-account-123!",
+                "password2": "Create-account-123!",
+            })
+
+            self.assertEqual(response.status_code, 302)
+            created = User.objects.get(username=username)
+            self.assertEqual(created.role, role)
+            self.assertTrue(created.check_password("Create-account-123!"))
 
     def test_weak_password_rejected(self):
         r = self.c.post("/api/v1/auth/register/", {"username": "x1", "email": "x1@e.com", "password": "password"}, format="json")
