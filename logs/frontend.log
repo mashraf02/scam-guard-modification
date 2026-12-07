@@ -1,0 +1,19 @@
+
+> scamguard-web@1.0.0 dev
+> vite
+
+
+  [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m754[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5173[22m/[39m
+[2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+[2m12:54:17 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Auth.tsx, /src/styles/index.css[22m
+[2m12:54:18 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/control/ControlLayout.tsx, /src/styles/index.css[22m
+[2m12:54:18 PM[22m [36m[1m[vite][22m[39m [33mhmr invalidate [39m[2m/src/pages/control/ControlLayout.tsx[22m Could not Fast Refresh ("useCounts" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[2m12:54:18 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/app/App.tsx, /src/styles/index.css, /src/pages/control/Overview.tsx[22m
+[2m12:54:22 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/app/App.tsx, /src/styles/index.css[22m
+[2m12:54:27 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/app/App.tsx, /src/styles/index.css[22m
+[2m12:56:35 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/control/ControlLayout.tsx, /src/styles/index.css[22m
+[2m12:56:35 PM[22m [36m[1m[vite][22m[39m [33mhmr invalidate [39m[2m/src/pages/control/ControlLayout.tsx[22m Could not Fast Refresh ("useCounts" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[2m12:56:35 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/app/App.tsx, /src/styles/index.css, /src/pages/control/Overview.tsx[22m
+[2m12:56:54 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/control/Overview.tsx, /src/styles/index.css[22m

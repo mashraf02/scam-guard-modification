@@ -98,8 +98,7 @@ function PublicLayout() {
   );
 }
 
-export function RequireAuth({ children, moderator }: { children: React.ReactNode; moderator?: boolean }) {
-  const { user, ready } = useAuth();
+export function RequireAuth({ children, moderator }: { children: React.ReactNode; moderator?: boolean }) {  const { user, ready } = useAuth();
   const loc = useLocation();
   if (!ready) return <PageFallback />;
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;

@@ -103,6 +103,7 @@ function MobileNav() {
           <div>
             <p className="eyebrow mb-1.5">Help</p>
             <Link to="/recovery" className="flex items-center gap-3 rounded-sg px-2 py-2 text-sm hover:bg-surface-2"><LifeBuoy className="size-4 text-muted" />Recovery center</Link>
+            {isModerator(user) && <Link to="/control" className="flex items-center gap-3 rounded-sg px-2 py-2 text-sm hover:bg-surface-2"><LayoutDashboard className="size-4 text-muted" />Control room</Link>}
             {!user && <Link to="/login" className="flex items-center gap-3 rounded-sg px-2 py-2 text-sm hover:bg-surface-2"><Users className="size-4 text-muted" />Sign in</Link>}
           </div>
         </nav>
@@ -148,6 +149,7 @@ export function SiteHeader() {
               {!!unread?.count && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary" />}
             </Button>
           )}
+          {isModerator(user) && <Button variant="secondary" size="sm" className="hidden sm:inline-flex" onClick={() => nav("/control")}><LayoutDashboard /> Control room</Button>}
           <Button size="sm" className="hidden sm:inline-flex" onClick={() => nav("/report")}><Flag /> Report a scam</Button>
           {user ? <AccountMenu /> : <Button variant="ghost" size="sm" onClick={() => nav("/login")}>Sign in</Button>}
           <MobileNav />

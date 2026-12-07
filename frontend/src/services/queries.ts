@@ -65,9 +65,9 @@ export const useRecoveryGuide = (slug?: string, situation?: string) =>
   useQuery({ queryKey: ["recovery", slug, situation], queryFn: () => get<RecoveryGuide>(`/recovery/${slug}/`, situation ? { situation } : undefined), enabled: !!slug, placeholderData: keepPreviousData });
 
 export const useStats = (params: Record<string, unknown>) =>
-  useQuery({ queryKey: ["stats", params], queryFn: () => get<Stats>("/statistics/", params), placeholderData: keepPreviousData });
+  useQuery({ queryKey: ["stats", params], queryFn: () => get<Stats>("/statistics/", params), placeholderData: keepPreviousData, refetchInterval: 60_000 });
 export const useTrends = (params: Record<string, unknown>) =>
-  useQuery({ queryKey: ["trends", params], queryFn: () => get<{ bucket: string; submissions: number; verified: number }[]>("/statistics/trends/", params), placeholderData: keepPreviousData });
+  useQuery({ queryKey: ["trends", params], queryFn: () => get<{ bucket: string; submissions: number; verified: number }[]>("/statistics/trends/", params), placeholderData: keepPreviousData, refetchInterval: 60_000 });
 
 export const useAIStatus = () =>
   useQuery({ queryKey: ["ai-status"], queryFn: () => get<{ ai_available: boolean; ocr_available: boolean; provider: string | null }>("/ai/status/"), staleTime: 10 * 60_000 });

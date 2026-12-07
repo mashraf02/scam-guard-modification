@@ -4,15 +4,13 @@ import { useSearchParams } from "react-router-dom";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { EmptyState, ErrorState, PageHeader } from "@/components/common";
 import { Input, Segmented, Select, Skeleton } from "@/components/ui/primitives";
+import { chartAxis as axis, chartTooltip as tooltipStyle } from "@/lib/chart";
 import { CHANNELS, compact, DIVISIONS, PERIODS, taka } from "@/lib/utils";
 import { useCategories, useSiteConfig, useStats, useTrends } from "@/services/queries";
 
 const STATUSES = [["", "All statuses"], ["submitted", "Submitted"], ["under_review", "Under review"], ["community_reported", "Community reported"], ["verified", "Verified"], ["disputed", "Disputed"], ["rejected", "Rejected"], ["archived", "Archived"]];
 const GRAN = [{ value: "day", label: "Daily" }, { value: "week", label: "Weekly" }, { value: "month", label: "Monthly" }, { value: "quarter", label: "Quarterly" }, { value: "year", label: "Yearly" }] as const;
 type Gran = (typeof GRAN)[number]["value"];
-
-const tooltipStyle = { background: "var(--sg-surface)", border: "1px solid var(--sg-border)", borderRadius: "var(--sg-radius)", color: "var(--sg-text)", fontSize: 12 };
-const axis = { stroke: "var(--sg-text-muted)", fontSize: 11, tickLine: false, axisLine: false } as const;
 
 function Metric({ label, value, def, tone }: { label: string; value: string; def?: string; tone?: string }) {
   return (

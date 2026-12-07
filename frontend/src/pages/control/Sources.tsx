@@ -146,9 +146,9 @@ export default function Sources() {
         <div className="relative ml-auto"><Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter" className="h-9 w-56 pl-8" /></div>
       </div>
       {isLoading ? <Skeleton className="h-96" /> : (
-        <div className="panel overflow-x-auto">
+        <div className="panel max-h-[70vh] overflow-auto">
           <table className="w-full min-w-[1000px] text-sm">
-            <thead className="border-b border-border text-left text-[12px] text-muted">
+            <thead className="sticky top-0 z-10 border-b border-border bg-surface text-left text-[12px] text-muted">
               <tr>{["Connector", "Status", "Last success", "Collected", "Published", "Failed (24h / total)", "Quota today", "Next run", ""].map((h) => <th key={h} className="px-3 py-2.5 font-medium">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-border">

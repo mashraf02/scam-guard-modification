@@ -1,8 +1,11 @@
 """Moderator queue and actions across reports, posts, comments, flags and automated items."""
+from datetime import timedelta
+
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers as _s
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework import permissions, serializers, status, viewsets
 from rest_framework.decorators import api_view, permission_classes
@@ -19,6 +22,7 @@ from apps.news.models import NewsArticle
 from apps.notifications.models import notify
 from apps.reports.models import Incident, ScamReport
 from apps.reports.services import change_status, link_incident
+from apps.scams.models import ScamPost
 from apps.video.models import VideoItem
 
 from .models import AuditLog, ContentFlag, TakedownRequest
@@ -99,6 +103,7 @@ def queue(request):
 @api_view(["GET"])
 @permission_classes([IsModerator])
 def counts(request):
+    published = ScamPost.objects.filter(publication_status="published")
     return Response({
         "reports": ScamReport.objects.filter(status__in=PENDING_STATUSES).count(),
         "posts": Post.objects.filter(status__in=PENDING_STATUSES).count(),
@@ -107,6 +112,13 @@ def counts(request):
         "videos": VideoItem.objects.filter(review_status=ReviewStatus.PENDING).count(),
         "intelligence": ScamIntelligence.objects.filter(review_status=ReviewStatus.PENDING).count(),
         "takedowns": TakedownRequest.objects.filter(status="open").count(),
+        "collected": {
+            "total": ScamPost.objects.count(),
+            "published": published.count(),
+            "held": ScamPost.objects.filter(publication_status="held").count(),
+            "today": ScamPost.objects.filter(collected_at__gte=timezone.now() - timedelta(hours=24)).count(),
+            "sources": published.exclude(connector=None).values("connector").distinct().count(),
+        },
     })
 
 
@@ -255,7 +267,18 @@ class TakedownViewSet(viewsets.ModelViewSet):
 @api_view(["GET"])
 @permission_classes([IsAdminRole])
 def audit_log(request):
-    rows = AuditLog.objects.select_related("actor")[:200]
-    return Response([{"at": a.at, "actor": a.actor.username if a.actor else None, "action": a.action,
-                      "target_type": a.target_type, "target_id": a.target_id, "meta": a.meta, "ip": a.ip}
-                     for a in rows])
+    """Newest first. ?q= searches action, target, actor and IP; ?limit=/?offset= page through."""
+    qs = AuditLog.objects.select_related("actor")
+    if q := (request.query_params.get("q") or "").strip():
+        qs = qs.filter(Q(action__icontains=q) | Q(target_type__icontains=q) | Q(ip__icontains=q)
+                       | Q(actor__username__icontains=q))
+    try:
+        limit = min(max(int(request.query_params.get("limit", 50)), 1), 200)
+        offset = max(int(request.query_params.get("offset", 0)), 0)
+    except (TypeError, ValueError):
+        limit, offset = 50, 0
+    rows = qs[offset:offset + limit]
+    return Response({"count": qs.count(), "results": [
+        {"at": a.at, "actor": a.actor.username if a.actor else None, "action": a.action,
+         "target_type": a.target_type, "target_id": a.target_id, "meta": a.meta, "ip": a.ip}
+        for a in rows]})

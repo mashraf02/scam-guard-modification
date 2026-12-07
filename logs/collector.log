@@ -1,0 +1,8 @@
+{"ts": 1796624419.808, "level": "WARNING", "logger": "scamguard.collector", "msg": "HTTP 404 from https://www.reddit.com/r/dhaka/search.rss", "request_id": null}
+{"ts": 1796625555.783, "level": "WARNING", "logger": "scamguard.collector", "msg": "HTTP 404 from https://www.reddit.com/r/bangladesh/search.rss", "request_id": null}
+{"ts": 1796625821.865, "level": "WARNING", "logger": "scamguard.collector", "msg": "HTTP 404 from https://www.reddit.com/r/bangladesh/search.rss", "request_id": null}
+{"ts": 1796625821.873, "level": "ERROR", "logger": "scamguard.collector", "msg": "Connector Reddit · r/bangladesh (RSS) stopped working: HTTP 404 from https://www.reddit.com/r/bangladesh/search.rss", "request_id": null}
+{"ts": 1796626182.291, "level": "WARNING", "logger": "scamguard.collector", "msg": "HTTP 404 from https://www.reddit.com/r/bangladesh/search.rss", "request_id": null}
+{"ts": 1796626482.743, "level": "WARNING", "logger": "scamguard.collector", "msg": "HTTP 404 from https://www.reddit.com/r/dhaka/search.rss", "request_id": null}
+{"ts": 1796626739.119, "level": "WARNING", "logger": "scamguard.collector", "msg": "HTTP 404 from https://www.reddit.com/r/dhaka/search.rss", "request_id": null}
+{"ts": 1796626739.126, "level": "ERROR", "logger": "scamguard.collector", "msg": "Connector Reddit · r/dhaka (RSS) stopped working: HTTP 404 from https://www.reddit.com/r/dhaka/search.rss", "request_id": null}

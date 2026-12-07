@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Play, Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,8 @@ function JobRow({ j }: { j: Job }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [running, setRunning] = useState(false);
+  const [interval, setIntervalValue] = useState(j.interval_minutes);
+  useEffect(() => setIntervalValue(j.interval_minutes), [j.interval_minutes]);
   const { data: hist } = useQuery({ queryKey: ["job-exec", j.id], enabled: open, queryFn: () => api.get<Exec[]>(`/admin/jobs/${j.id}/executions/`).then((r) => r.data) });
   const patch = async (body: Partial<Job>) => { try { await api.patch(`/admin/jobs/${j.id}/`, body); qc.invalidateQueries({ queryKey: ["jobs"] }); } catch (e) { toast.error(errorMessage(e)); } };
   async function run() {
@@ -35,8 +37,9 @@ function JobRow({ j }: { j: Job }) {
           <span className="min-w-0"><span className="block truncate font-medium">{j.name}</span>
             <span className="block truncate text-[12px] text-muted">{j.last_error || `Last run ${j.last_run_at ? timeAgo(j.last_run_at) : "never"} · next ${j.next_run_at ? timeAgo(j.next_run_at) : "on enable"}`}</span></span>
         </button>
-        <label className="flex items-center gap-1.5 text-[12px] text-muted">every<Input type="number" min={5} defaultValue={j.interval_minutes} className="h-8 w-16 px-2"
-          onBlur={(e) => Number(e.target.value) !== j.interval_minutes && patch({ interval_minutes: Number(e.target.value) })} />min</label>
+        <label className="flex items-center gap-1.5 text-[12px] text-muted">every<Input type="number" min={5} value={interval} className="h-8 w-16 px-2"
+          onChange={(e) => setIntervalValue(Number(e.target.value))}
+          onBlur={() => interval !== j.interval_minutes && patch({ interval_minutes: Math.max(5, interval) })} />min</label>
         <div className="flex items-center gap-2"><Badge tone={TONE[j.last_status] || "neutral"}>{j.last_status.replace("_", " ")}</Badge>
           {j.meta?.quota && <span className="font-mono text-[11px] text-muted" title="YouTube API units used today">{j.meta.quota.units}u</span>}</div>
         <Button size="sm" variant="secondary" onClick={run} loading={running}><Play /> Run now</Button>

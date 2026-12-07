@@ -8,7 +8,7 @@ import { Logo } from "@/components/layout/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/primitives";
 import { api, errorMessage, fieldErrors } from "@/lib/api";
-import { useAuth } from "@/store/auth";
+import { isModerator, useAuth } from "@/store/auth";
 
 type Mode = "login" | "register" | "forgot" | "reset" | "verify";
 
@@ -68,7 +68,9 @@ function AuthForm({ mode }: { mode: Exclude<Mode, "verify"> }) {
       if (mode === "login" || mode === "register") {
         const { data } = await api.post(`/auth/${mode}/`, v);
         setSession(data.access, data.user);
-        nav(next.startsWith("/") ? next : "/", { replace: true });
+        // Staff land on the control room; everyone else on the page they were heading to.
+        const target = sp.get("next") || (isModerator(data.user) ? "/control" : "/");
+        nav(target.startsWith("/") ? target : "/", { replace: true });
       } else if (mode === "forgot") {
         await api.post("/auth/password-reset/", v); setSent(true);
       } else {
