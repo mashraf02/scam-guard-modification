@@ -2,267 +2,478 @@
 
 **See the scam. Understand the trick. Protect the next person.**
 
-ScamGuard is a Bangladesh-focused scam intelligence, community reporting, and victim-assistance platform built with **Django REST Framework** and **React (Vite, TypeScript, Tailwind CSS v4, Three.js)**.
+ScamGuard is a Bangladesh-focused scam-intelligence, community-reporting and victim-assistance platform.
+It collects scam news from Bangladeshi publishers and public threat feeds, classifies it with a local
+Bangla/English/Banglish model, publishes only items that carry an explicit fraud signal, and lets
+moderators review everything else before it goes live.
 
-It combines community scam reporting (with private evidence quarantine and PII redaction), a local **Bangla + English + Banglish** machine-learning classifier across **32 scam categories**, an interactive **URL/text/screenshot analyzer**, **CyberAid** grounded recovery assistant, and automated **hourly threat intelligence collection** from **82 seeded connectors** across Bangladeshi newspapers, TV news websites, YouTube channels, official advisories (BGD e-GOV CIRT), Google News, GDELT, Reddit, Mastodon, Bluesky, email newsletters, and public phishing feeds.
+Built with **Django REST Framework** (Python 3.12) and **React + Vite + TypeScript** (Tailwind CSS v4).
 
-> **Repository:** <https://github.com/mashraf02/scam-guard-modification>
-
----
-
-## Key Capabilities & Version Highlights
-
-- **Bilingual Scam Classifier (`apps/classifier`)**: Local scikit-learn TF-IDF + Logistic Regression model trained on Bangla, English, and Banglish scam corpora across **32 Bangladesh-relevant categories** (e.g., `bkash-scam`, `nagad-scam`, `rocket-scam`, `facebook-marketplace`, `fake-facebook-page`, `job-recruitment`, `freelancing-scam`, `investment`, `cryptocurrency-scam`, `phishing`, `otp-pin-fraud`, `fake-loan`, `courier-scam`, `visa-immigration`, etc.). Runs with zero external API keys; optional Anthropic or Ollama LLMs refine summaries when configured.
-- **Automated Hourly Aggregation (`apps/collector`, `apps/sources`)**: 82 pre-seeded connectors across 19+ Bangladeshi newspapers and TV sites, YouTube channel Atom feeds & Data API v3 search, BGD e-GOV CIRT, GDELT DOC 2.0, Reddit RSS, OpenPhish, Phishing.Database, PhishStats, URLhaus, ThreatFox, Mastodon, Bluesky, and IMAP newsletters.
-- **v7 — Live 3D Source Network (`/sources` & Homepage)**: Interactive `three.js` (`@react-three/fiber` / `@react-three/drei`) 3D visualization showing newspapers, TV outlets, YouTube channels, Facebook Pages, social feeds, threat feeds, and official bodies orbiting the ScamGuard core, with tabs for each group, embedded YouTube playback (`youtube-nocookie.com`), and graceful fallback for non-WebGL / reduced-motion environments.
-- **v7 — Meta-Compliant Facebook Integration**: Displays official Bangladeshi cyber-safety Pages via Meta's **Page Plugin** (no scraping, no token needed) and optionally shares top high-confidence alerts to your own Facebook Page via Graph API v21.0 (`META_PAGE_ID` + `META_PAGE_ACCESS_TOKEN`, capped by `META_PAGE_MAX_POSTS_PER_DAY`). See [docs/FACEBOOK.md](docs/FACEBOOK.md).
-- **v5/v6 — Direct Publisher Collection & Public Link Submissions (`/submit-link`)**: `robots.txt`-compliant RSS autodiscovery and Google News sitemaps (`news_site`), authorized IMAP newsletter ingestion with DMARC/SPF+DKIM checks, and a public link-submission queue (`LS-XXXXXX` tracking code) for Facebook, Instagram, TikTok, YouTube, X, Telegram, Threads, Reddit, and suspicious websites.
-- **Victim Assistance & Community Reporting**:
-  - Multi-step scam report form (`/report`) supporting authenticated and guest submissions (`R-XXXXXXXX` tracking code), private evidence uploads (non-served storage + 5-minute signed URLs + optional ClamAV scan), and automatic PII redaction.
-  - Scam Analyzer (`/analyzer`) with look-alike domain detection and optional Tesseract OCR, URL reputation checker (`/check-url`), CyberAid grounded assistant (`/cyberaid`), and step-by-step Recovery Center (`/recovery`).
-  - Control Room (`/control`) for moderators and admins: moderation queue, AI review, link submission review, Theme Studio (live CSS token versioning & WCAG contrast validation), Homepage Builder, Automation & Connector Logs, and append-only Audit Log.
+> Repository: <https://github.com/mashraf02/scam-guard-modification>
 
 ---
 
-## Technology Stack
+## Table of contents
+
+1. [What it does](#what-it-does)
+2. [System architecture](#system-architecture)
+3. [Data flow: from a feed to the homepage](#data-flow-from-a-feed-to-the-homepage)
+4. [Publishing rules and the fraud-signal gate](#publishing-rules-and-the-fraud-signal-gate)
+5. [Backend applications](#backend-applications)
+6. [Core data model](#core-data-model)
+7. [Frontend architecture](#frontend-architecture)
+8. [Technology stack](#technology-stack)
+9. [Quick start](#quick-start)
+10. [Configuration reference](#configuration-reference)
+11. [Routes and API](#routes-and-api)
+12. [Testing](#testing)
+13. [Repository layout](#repository-layout)
+14. [Documentation](#documentation)
+15. [Known limitations](#known-limitations)
+
+---
+
+## What it does
+
+| Capability | Where |
+|---|---|
+| Hourly collection from **82 seeded connectors** (newspapers, TV news sites, YouTube, official advisories, GDELT, Reddit, Mastodon, Bluesky, phishing feeds, IMAP newsletters) | `apps/collector`, `apps/sources` |
+| Local **32-category** classifier (TF-IDF + calibrated logistic regression) for Bangla, English and Banglish — no API key needed | `apps/classifier` |
+| Optional free LLM refinement through **Ollama** (local) or Anthropic (paid) | `apps/ai_assistant` |
+| Scam Analyzer, URL reputation check, CyberAid recovery assistant, awareness guides | `/analyzer`, `/check-url`, `/cyberaid`, `/awareness` |
+| Scam reporting with private evidence quarantine, PII redaction and tracking codes | `/report`, `/track` |
+| Public social/web link submissions | `/submit-link` |
+| Control Room: moderation queue, AI review, connectors, automation logs, Theme Studio, audit log | `/control` |
+| Live 3D source network (Three.js) | `/sources` |
+
+---
+
+## System architecture
+
+```text
+                              ┌─────────────────────────────┐
+                              │  Browser (React SPA)        │
+                              │  TanStack Query · Zustand   │
+                              └──────────────┬──────────────┘
+                                             │ JSON over HTTPS, /api/v1
+                                             ▼
+                    ┌────────────────────────────────────────────┐
+                    │ nginx  (or Vite dev server in development) │
+                    │ SPA fallback · /api proxy · CSP headers    │
+                    └──────────────┬─────────────────────────────┘
+                                   ▼
+              ┌────────────────────────────────────────────────────┐
+              │ Django 5.2 + DRF (gunicorn in prod, runserver dev) │
+              │                                                    │
+              │  API layer      apps/*/views.py  (DRF viewsets)    │
+              │  Domain logic   apps/collector/pipeline.py         │
+              │                 apps/classifier/engine.py          │
+              │                 apps/moderation, apps/scams        │
+              │  Background     Celery worker + beat  (or          │
+              │                 `manage.py collect --forever`)     │
+              └───────┬───────────────────────┬────────────────────┘
+                      │                       │
+          ┌───────────▼──────────┐   ┌────────▼──────────────┐
+          │ PostgreSQL 16 /      │   │ Storage               │
+          │ SQLite (local dev)   │   │ public media/         │
+          │                      │   │ private evidence/     │
+          └──────────────────────┘   └───────────────────────┘
+                      │
+          ┌───────────▼──────────┐   ┌───────────────────────┐
+          │ Redis 7 (cache,      │   │ Ollama (optional)     │
+          │ Celery broker, locks)│   │ 127.0.0.1:11434       │
+          └──────────────────────┘   └───────────────────────┘
+```
+
+### Runtime processes
+
+| Process | Command | Purpose |
+|---|---|---|
+| API server | `manage.py runserver` / `gunicorn config.wsgi` | Serves `/api/v1`, `/health/`, `/django-admin/` |
+| Frontend dev server | `npm run dev` (Vite) | SPA on `:5173`, proxies `/api` to `:8000` |
+| Collector loop | `manage.py collect --forever` | Polls due connectors every 60 s (no Redis/Celery required) |
+| Worker + beat (prod) | `celery -A config worker` / `celery -A config beat` | Same collection and automation, scheduled |
+| Local LLM | `ollama serve` | Optional; only used when `AI_PROVIDER=ollama` |
+
+Background work never runs inside request handlers in production (the Control Room's **Run now** button is the
+single deliberate exception, for diagnosis). In local development `CELERY_TASK_ALWAYS_EAGER=True` runs tasks inline.
+
+### Layers
+
+- **Presentation** — React SPA, route-level code splitting, theme tokens fetched from `/api/v1/site-config/`
+  and mapped to CSS variables (`--sg-*`), so a published theme re-skins the site without a rebuild.
+- **API** — DRF viewsets with `drf-spectacular` schema generation; stateless JWT auth (access token in memory,
+  refresh token in an `httpOnly` cookie scoped to `/api/v1/auth/`).
+- **Domain** — classification, publishing decisions, moderation, notifications, analytics. Pure Python, unit-testable.
+- **Collection** — one class per connector type implementing `fetch()`, wrapped by a shared pipeline that handles
+  deduplication, language detection, classification, and persistence.
+- **Persistence** — PostgreSQL in Docker/production, SQLite locally; media split into public and private storage.
+
+---
+
+## Data flow: from a feed to the homepage
+
+```text
+1. Connector            SourceConnector (82 rows, one per source) is due
+   (RSS / API / HTML)   → connector.fetch() yields RawItem objects
+                        → robots.txt and crawl-delay are respected (apps/collector/webpolicy.py)
+
+2. Normalisation        clean_title · canonical URL · content fingerprint
+                        → duplicate check against stored posts (exact + 72% title similarity)
+
+3. Classification       apps.classifier.engine
+                        → language  (bn | en | bn-Latn | mixed)
+                        → relevance (0–1, calibrated logistic regression)
+                        → category  (1 of 32 slugs) + extracted attributes (brands, amounts, channels)
+
+4. Fraud-signal gate    engine.fraud_signal(title + description)
+                        → explicit scam vocabulary, e.g. প্রতারণা / ভুয়া / ওটিপি / জালিয়াতি / scam / phishing
+                        → or an LLM confirmation, when AI_PROVIDER is configured
+
+5. Publishing decision  pipeline.decide()
+                        → published (Rule A / Rule B)  or  held (review queue)
+
+6. Persistence          ScamPost + AIClassification (+ PublishedContent when public)
+
+7. Serving              /api/v1/feed/  (published only, newest article first)
+                        /api/v1/feed-home/  (homepage blocks, same ordering rule)
+```
+
+Steps 1–6 run in the collector process; step 7 is read-only and served from the database.
+
+---
+
+## Publishing rules and the fraud-signal gate
+
+A high relevance score alone is **not** enough: the local model also scores general news highly, so trust tier +
+score used to publish politics, sport and entertainment. Every item now needs an explicit fraud signal first.
+
+```python
+# apps/collector/pipeline.py (simplified)
+if not policy.auto_publish_enabled:                                   → held
+if policy.bangladesh_only and country != "Bangladesh":                → held
+if not (fraud_signals or llm_confirmed):                              → held   # the gate
+if trust_tier in TRUSTED and relevance >= 0.55:                       → published (Rule A, label "source")
+if relevance >= 0.75:                                                 → published (Rule B, label "ai_detected")
+otherwise                                                             → held
+```
+
+| Rule | Trigger | Public label |
+|---|---|---|
+| **A** | Official or established news/government connector, relevance ≥ `0.55`, fraud signal present | `Reported by source` (links the original article) |
+| **B** | Any other connector, relevance ≥ `0.75`, fraud signal present | `AI detected · under review` |
+| **C** | Community reports and `/submit-link` submissions | Held until a moderator approves |
+| **D** | Moderator attaches evidence and marks **Verify** | `Verified` |
+| **Held** | No fraud signal, below threshold, non-Bangladesh, or auto-publish off | Not public — Control Room → AI review |
+
+The fraud lexicon (`apps/classifier/engine.py`) deliberately excludes ambiguous words that appear in ordinary
+news (`ফাঁদ` *trap*, `সাইবার` *cyber*, `গায়েব` *vanished*); they cannot publish an item on their own.
+
+Thresholds live in `PublishingPolicy` (defaults `0.35` store / `0.55` trusted / `0.75` AI) and are editable in
+Control Room → Publishing policy.
+
+### Re-checking live items
+
+After changing the classifier, the lexicon or the policy, re-apply the rules to what is already public:
+
+```bash
+python manage.py retriage --dry-run --show 10   # report only
+python manage.py retriage                       # move failing items back to `held`
+```
+
+Nothing is deleted: the item keeps its row, leaves the public feed, and appears in the review queue.
+
+---
+
+## Backend applications
+
+| App | Responsibility |
+|---|---|
+| `core` | Shared UUID/timestamp base model, statuses, upload validation + ClamAV, PII redaction, signed private-file URLs, permissions, JSON logging, health check |
+| `accounts` | Custom `User` with roles (`user`, `moderator`, `analyst`, `admin`), JWT auth, email verification, password reset |
+| `site_config` | Versioned theme tokens (draft → published → archived, rollback), WCAG contrast checks, homepage sections, site settings |
+| `intelligence` | `ScamCategory` taxonomy (32 active), `ScamIntelligence` briefs, `SuspiciousURL`, URL checker |
+| `reports` | `ScamReport`, private `Evidence`, incident grouping, status history, similarity suggestions |
+| `community` | Posts and stories, quarantined `PostMedia`, comments, reactions, saves |
+| `moderation` | Unified queue, actions per content type, flags, takedowns, append-only `AuditLog` |
+| `scams` | `ScamPost`, `PublishedContent`, `PublishingPolicy`, `LinkSubmission`, duplicate records, review API, public feed |
+| `sources` | `SourcePlatform` (45), `SourceConnector` (82), encrypted `Credential`, social embeds, Facebook Page sharing |
+| `collector` | Connector implementations, `webpolicy`, the ingestion pipeline, Celery tasks, `collect` and `retriage` commands |
+| `classifier` | Local TF-IDF + logistic-regression model, fraud lexicon, attribute extraction, training command |
+| `ai_assistant` | `AIProvider` abstraction (Anthropic / Ollama / none), analyzer, CyberAid, enrichment, optional OCR |
+| `news` / `video` | Publisher registries, ingestion runs, articles and video items |
+| `integrations` | `AutomationJob` with bounded retry/backoff, quota tracking, social source registry |
+| `analytics` | Statistics, trends, k-anonymous geography (`STATS_MIN_GROUP_SIZE`), CSV export |
+| `awareness` / `recovery` / `notifications` | Guides, recovery checklists, per-user subscriptions and alerts |
+
+---
+
+## Core data model
+
+```text
+User ─┬─< ScamReport ──< Evidence (private storage)
+      ├─< Post ──< PostMedia (quarantined) · Comment · Reaction
+      └─< Notification
+
+SourcePlatform ──< SourceConnector ──< ScamPost ──< AIClassification
+                                            │
+                                            ├──< PublishedContent (public)
+                                            ├──< DuplicateRecord
+                                            └──< AdminReview
+
+ScamCategory ──< ScamPost            PublishingPolicy (singleton)
+ScamCategory ──< ScamReport          ThemeConfiguration (versioned)
+ScamCategory ──< ScamKeyword         AuditLog (append-only)
+```
+
+Key public/private separation: `ScamPost.original_description` and PII stay server-side; the feed serializer
+exposes the summary, the source, the original URL and the category only. Evidence and unapproved media are stored
+outside the web-served directory and reached through 5-minute signed URLs.
+
+---
+
+## Frontend architecture
+
+```text
+src/
+├── app/          Router, providers (Query, Auth, ErrorBoundary)
+├── pages/        Public pages + control/ (Control Room)
+├── features/     Cards, 3D source network, home sections, community widgets
+├── components/   Layout (SiteHeader, drawers) and UI primitives
+├── services/     TanStack Query hooks (queries.ts) — all API access
+├── lib/          Axios client, theme engine, formatting helpers
+├── store/        Zustand auth store (access token in memory)
+└── types/        Shared API types
+```
+
+- **Auth** — access token in memory, refresh token in an `httpOnly` cookie; one single-flight refresh on 401.
+- **Roles** — moderators and admins see a **Control room** entry in the header and mobile drawer; everyone else
+  lands on the public site. Signing out hard-navigates to `/` so the protected route cannot bounce to `/login`.
+- **Theme** — tokens from `/api/v1/site-config/` map to CSS variables, consumed by Tailwind v4 `@theme inline`
+  utilities (`bg-surface`, `text-muted`, `bg-primary`, …).
+- **States** — every data view has loading (skeleton), empty, error-with-retry and permission-denied handling.
+
+---
+
+## Technology stack
 
 | Layer | Technologies |
 |---|---|
-| **Backend** | Python 3.12+, Django 5.2, Django REST Framework, SimpleJWT (in-memory access + `httpOnly` cookie refresh), `drf-spectacular` (OpenAPI/Swagger), Gunicorn |
-| **Task Queue & Cache** | Celery 5.4 (Worker + Beat), Redis 7 |
-| **Database** | PostgreSQL 16 (Docker/production), SQLite (local development) |
-| **ML & NLP** | `scikit-learn` (TF-IDF + Logistic Regression), `joblib`, extractive summarization, optional Anthropic Claude / local Ollama |
-| **Frontend** | React 18, TypeScript 5, Vite 5, Tailwind CSS v4, TanStack Query v5, Zustand, React Router v6, Radix UI primitives, Recharts, Three.js (`@react-three/fiber`, `@react-three/drei`), Framer Motion |
-| **Reverse Proxy & Storage** | Nginx 1.27 (SPA + `/api/` + `/media/` + `/static/` + CSP/security headers), local disk or S3-compatible object storage (`django-storages`), optional ClamAV malware scanner |
+| Backend | Python 3.12, Django 5.2, Django REST Framework, SimpleJWT, `drf-spectacular`, Gunicorn |
+| Background | Celery 5.4 worker + beat, Redis 7 (or `manage.py collect --forever` without Redis) |
+| Database | PostgreSQL 16 (Docker/production), SQLite (local development) |
+| ML / NLP | scikit-learn (TF-IDF + calibrated logistic regression), joblib, extractive summaries, optional Ollama or Anthropic |
+| Frontend | React 18, TypeScript 5.9, Vite 5, Tailwind CSS v4, TanStack Query v5, Zustand, React Router v6, Radix UI, Recharts, Three.js, Framer Motion |
+| Serving / storage | nginx 1.27, local filesystem or S3-compatible storage (`django-storages`), optional ClamAV |
 
 ---
 
-## Publishing & Trust Rules
+## Quick start
 
-Every collected or submitted item follows strict provenance and verification rules before becoming public:
+### Option 1 — Docker Compose (production-like)
 
-| Rule | Trigger / Source | Public Label |
-|---|---|---|
-| **Rule A** | Official or established news/government connectors with relevance >= `0.55` | `Reported by source` (auto-published with link to original) |
-| **Rule B** | Community/social connectors with relevance >= `0.75` | `AI detected · under review` |
-| **Rule C** | Public scam reports & `/submit-link` submissions | Held privately until moderator approval (`Community report · reviewed`) |
-| **Rule D** | Moderator attaches supporting evidence and marks **Verify** | `Verified` |
-| **Held** | Below threshold, non-Bangladesh (when filter enabled), or auto-publish disabled | Not public (queued in Control Room → AI review) |
+Starts PostgreSQL, Redis, Django (auto-migrate, static files, seeds), Celery worker, Celery beat and nginx.
 
----
-
-## Quick Start
-
-### Option 1: Docker Compose (Recommended, Production-Like Stack)
-
-Starts PostgreSQL 16, Redis 7, Django (`gunicorn`, auto-migrates, collects static files, and seeds categories/sources/theme), Celery worker, Celery beat, and Nginx serving the built React SPA.
-
-1. **Create `.env` from `.env.example`:**
-   ```bash
-   cp .env.example .env
-   ```
-   Set at least `DJANGO_SECRET_KEY` (50+ characters), `POSTGRES_PASSWORD`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, and `FRONTEND_URL`.
-   > **Note for Docker Compose:** Keep `.env` comments on their own `#` lines above variables rather than inline after `KEY=`, because Docker Compose `env_file` reads trailing `# text` on empty `KEY=` lines as literal string values.
-
-2. **Build and start all services:**
-   ```bash
-   docker compose up -d --build
-   ```
-
-3. **Create an admin user (optional for Control Room access):**
-   ```bash
-   docker compose exec backend python manage.py createsuperuser
-   ```
-
-4. **Check configured API keys & trigger initial collection (optional):**
-   ```bash
-   docker compose exec backend python manage.py check_keys
-   docker compose exec backend python manage.py set_collection_interval --run-now
-   ```
-
-5. **Access the running application:**
-   - **Web App:** <http://localhost:8080>
-   - **Live Source Network (3D):** <http://localhost:8080/sources>
-   - **Control Room (Admin/Moderator):** <http://localhost:8080/control>
-   - **Interactive API Docs (Swagger):** <http://localhost:8080/api/v1/docs/>
-   - **OpenAPI Schema:** <http://localhost:8080/api/v1/schema/>
-   - **Django Admin:** <http://localhost:8080/django-admin/>
-   - **Health Check:** <http://localhost:8080/health/>
-
-Optional ClamAV malware scanning profile:
 ```bash
-# Set CLAMAV_HOST=clamav in .env first
-docker compose --profile scan up -d
+cp .env.example .env        # set DJANGO_SECRET_KEY, POSTGRES_PASSWORD, *_HOSTS, *_ORIGINS
+docker compose up -d --build
+docker compose exec backend python manage.py createsuperuser
+docker compose exec backend python manage.py check_keys
 ```
 
----
+| URL | Service |
+|---|---|
+| <http://localhost:8080> | Web app |
+| <http://localhost:8080/control> | Control Room (staff) |
+| <http://localhost:8080/api/v1/docs/> | Swagger UI |
+| <http://localhost:8080/health/> | Health check |
 
-### Option 2: Local Development (No Docker Required)
+Optional malware scanning: set `CLAMAV_HOST=clamav`, then `docker compose --profile scan up -d`.
 
-Uses SQLite automatically and runs Celery tasks inline (`CELERY_TASK_ALWAYS_EAGER=True`).
-**Requirements:** Python 3.12+, Node.js 20+.
+> Keep `.env` comments on their own `#` lines, not inline after `KEY=` — Compose reads trailing `# text` as a value.
 
-#### 1. Backend
+### Option 2 — Local development (no Docker)
+
+Requires Python 3.12+ and Node 20+.
+
 ```bash
+# Backend
 cd backend
 python -m venv .venv
-source .venv/bin/activate              # Windows PowerShell: .venv\Scripts\Activate.ps1
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements/dev.txt
-cp ../.env.example ../.env             # optional for local dev
+cp ../.env.example ../.env           # optional; SQLite is used by default
 python manage.py migrate
-python manage.py seed_scamguard        # seeds 32 categories, guides, recovery links, 82 connectors, theme, homepage
-python manage.py train_classifier      # builds the local Bangla/English/Banglish ML model
-python manage.py runserver             # http://127.0.0.1:8000
+python manage.py seed_scamguard      # 32 categories, guides, 82 connectors, theme, homepage
+python manage.py train_classifier    # build the local model
+python manage.py runserver 127.0.0.1:8000
 ```
 
-**Optional dev-only demo data** (refuses to run when `DEBUG=False`):
 ```bash
-python manage.py seed_demo             # creates [Demo] reports, posts, news & accounts
-python manage.py seed_feed_demo        # creates 6 [DEMO] feed items (clear with --clear)
-```
-Demo credentials created by `seed_demo` (password `ChangeMe!2026` for all three):
-- `admin` (Admin role)
-- `moderator` (Moderator role)
-- `demo_user` (Standard user role)
-
-**Collect real data immediately (without waiting for Celery Beat):**
-```bash
-python manage.py shell -c "from apps.collector.tasks import dispatch_due_connectors as d; print(d())"
-# Or keep a local collection loop running without Redis/Celery:
-python manage.py collect --forever
-```
-
-**Running Celery separately on Windows (if using Redis locally):**
-```bash
-celery -A config worker --pool=solo -l info
-celery -A config beat -l info
-```
-
-#### 2. Frontend (new terminal)
-```bash
+# Frontend (second terminal)
 cd frontend
-npm install                            # Windows PowerShell (if script execution restricted): npm.cmd install
-npm run dev                            # http://localhost:5173 (proxies /api to http://127.0.0.1:8000)
+npm install
+npm run dev                          # http://localhost:5173, proxies /api to :8000
 ```
+
+```bash
+# Collection without Redis/Celery (recommended on Windows)
+cd backend
+python manage.py collect --forever   # keeps polling due connectors every 60 s
+```
+
+### Option 3 — Free local LLM (Ollama)
+
+The classifier needs no key. If you want LLM-refined categories and summaries without paying for an API:
+
+```bash
+winget install Ollama.Ollama         # or https://ollama.com/download
+ollama pull qwen2.5:3b               # ~1.9 GB; gemma2:2b is lighter, qwen2.5:7b is better but slower
+ollama serve                         # runs on 127.0.0.1:11434 (the Windows app starts it at login)
+```
+
+```env
+AI_PROVIDER=ollama
+OLLAMA_URL=http://localhost:11434
+OLLAMA_MODEL=qwen2.5:3b
+```
+
+Restart the API server and the collector after changing `.env` (settings are read at startup).
+
+Measured on a CPU-only laptop (12 GB RAM, no GPU): ~15–25 s per refinement. Because of that, connectors ship with
+`llm_refine=false`, so the hourly collector stays fast while on-demand AI features still use the model. Re-enable
+per connector in Control Room → Sources if you can accept the delay, or run on a GPU machine.
+
+Other options: `AI_PROVIDER=anthropic` with a funded `ANTHROPIC_API_KEY` (the Claude API has no free tier), or
+`AI_PROVIDER=none` for the purely local classifier.
 
 ---
 
-## Application Routes & API Overview
+## Configuration reference
 
-### Key Frontend Routes
+Every source API key is optional: a connector without credentials stays in **Pending configuration** and produces
+no fabricated data. `.env` is git-ignored — never commit it.
+
+| Variable | Purpose | When unset |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | Django signing key | Required in production |
+| `AI_PROVIDER` | `none`, `ollama` or `anthropic` | Local classifier + extractive summaries |
+| `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | Paid LLM refinement | Falls back to rules |
+| `OLLAMA_URL` / `OLLAMA_MODEL` | Free local LLM | Ollama connectors stay unused |
+| `CREDENTIALS_ENCRYPTION_KEY` | Fernet key for Control Room–stored API credentials | Keys must come from the environment |
+| `COLLECTION_INTERVAL_MINUTES` | Minimum polling interval per connector | `60` |
+| `YOUTUBE_API_KEY` | YouTube Data API keyword search | Channel Atom feeds still work |
+| `URLHAUS_AUTH_KEY` | abuse.ch URLhaus / ThreatFox | Those feeds stay pending |
+| `GOOGLE_SAFE_BROWSING_KEY` / `VIRUSTOTAL_API_KEY` | Extra URL checks | Service skipped in `/check-url` |
+| `META_PAGE_ID` / `META_PAGE_ACCESS_TOKEN` | Share top alerts to your own Facebook Page | Sharing disabled |
+| `CLAMAV_HOST` / `CLAMAV_PORT` | Malware scan for uploads | Uploads stay private until review |
+| `USE_S3` / `S3_*` / `AWS_*` | S3, R2 or MinIO storage | Local `media/` and `private_media/` |
+
+---
+
+## Routes and API
+
+### Key frontend routes
+
 | Path | Description |
 |---|---|
-| `/` | Homepage with live scam feed blocks, 3D source network preview, and category highlights |
-| `/alerts`, `/scam-news`, `/social-feed`, `/videos` | Curated feeds by channel (embedded YouTube playback on `/videos`) |
-| `/financial-fraud`, `/job-scams`, `/investment-scams`, `/phishing-alerts` | Topic-specific scam feeds |
-| `/suspicious-websites`, `/check-url` | Defanged threat domain list and multi-service URL safety checker |
-| `/sources` | Interactive 3D & tabbed Source Network map across all 82 connectors |
-| `/report`, `/track`, `/submit-link` | Victim scam report submission, report tracker, and public social/web link submission |
-| `/analyzer`, `/cyberaid`, `/recovery`, `/awareness` | AI/rule-based scam analyzer, grounded assistant, recovery checklists, awareness guides |
-| `/scams`, `/intelligence`, `/statistics`, `/community`, `/stories` | Taxonomy explorer, intelligence briefs, k-anonymous analytics, community posts & stories |
-| `/control/*` | Protected Moderator & Admin Control Room (Moderation, AI Review, Submissions, Sources, Automation, Logs, Theme Studio, Homepage Builder, Audit Log) |
+| `/` | Homepage: latest scam stories, trending categories, sources, awareness |
+| `/alerts`, `/scam-news`, `/social-feed`, `/videos` | Collected intelligence by section, with embedded video playback |
+| `/financial-fraud`, `/job-scams`, `/investment-scams`, `/phishing-alerts` | Topic-specific feeds |
+| `/suspicious-websites` | Defanged threat domain list |
+| `/sources` | 3D and tabbed source network across all connectors |
+| `/analyzer`, `/check-url`, `/cyberaid`, `/recovery` | Analyzer, URL reputation, grounded assistant, recovery steps |
+| `/report`, `/track`, `/submit-link` | Report a scam, track a report, submit a link |
+| `/scams`, `/intelligence`, `/statistics`, `/community` | Taxonomy, briefs, analytics, community posts |
+| `/control/*` | Protected Control Room (moderation, reviews, connectors, theme, audit) |
 
-### Core API Endpoint Groups (`/api/v1/`)
-- **Auth & Users:** `auth/register/`, `auth/login/`, `auth/refresh/`, `auth/logout/`, `auth/verify-email/`, `auth/password-reset/`, `users/me/`
-- **Intelligence & Feeds:** `feed/`, `feed-home/`, `feed-stats/`, `categories/`, `intelligence/`, `news/`, `videos/`, `sources/`, `social-embeds/`
-- **Safety & Submissions:** `reports/`, `reports/track/`, `check-url/`, `suspicious-urls/`, `link-submissions/`, `link-submissions/track/`, `takedown/`
-- **AI & Analytics:** `ai/status/`, `ai/analyze/`, `assistant/`, `statistics/`, `statistics/trends/`, `statistics/export.csv`
-- **Admin & Moderation:** `admin/moderation/*`, `admin/review/*`, `admin/submissions/*`, `admin/connectors/*`, `admin/credentials/`, `admin/publishing-policy/`, `admin/classifier/`, `admin/system-health/`, `admin/audit/`, `site-config/*`
+### API groups (`/api/v1/`)
 
-Full OpenAPI specification: `docs/openapi.yml` or `/api/v1/docs/` when running.
+- **Auth / users** — `auth/register/`, `auth/login/`, `auth/refresh/`, `auth/logout/`, `users/me/`
+- **Intelligence / feeds** — `feed/`, `feed-home/`, `feed-stats/`, `categories/`, `intelligence/`, `news/`, `videos/`, `sources/`
+- **Safety / submissions** — `reports/`, `reports/track/`, `check-url/`, `suspicious-urls/`, `link-submissions/`, `takedown/`
+- **AI / analytics** — `ai/status/`, `ai/analyze/`, `assistant/`, `statistics/`, `statistics/trends/`
+- **Admin / moderation** — `admin/moderation/*`, `admin/review/*`, `admin/connectors/*`, `admin/credentials/`, `admin/publishing-policy/`, `admin/classifier/`, `admin/system-health/`, `admin/audit/`, `site-config/*`
+
+Login takes a `login` field (username **or** email), not `email`:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/auth/login/ \
+  -H 'Content-Type: application/json' \
+  -d '{"login": "admin", "password": "…"}'
+```
+
+Full schema: `docs/openapi.yml`, or `/api/v1/docs/` while running.
 
 ---
 
-## Environment Configuration Reference
+## Testing
 
-All source API keys are **optional** — connectors without keys remain cleanly in **Pending configuration** status and produce no fabricated data. Never commit `.env` (it is git-ignored).
-
-| Variable | Purpose | Behavior When Unset |
-|---|---|---|
-| `DJANGO_SECRET_KEY` | Django cryptographic signing key | Required in production |
-| `POSTGRES_PASSWORD` | PostgreSQL password used by Docker Compose | Defaults to `scamguard` in compose |
-| `AI_PROVIDER` | `none`, `anthropic`, or `ollama` | `none` uses local scikit-learn classifier + extractive summaries |
-| `ANTHROPIC_API_KEY` | Enables Anthropic LLM refinement & AI analysis | Falls back to transparent rule checks & quoted guides |
-| `CREDENTIALS_ENCRYPTION_KEY` | Fernet key for Control Room-stored API keys | Keys can only be supplied via environment variables |
-| `COLLECTION_INTERVAL_MINUTES` | Minimum connector polling interval (default `60`) | `60` minutes |
-| `YOUTUBE_API_KEY` | Keyword search across YouTube (3 searches/hr, quota-guarded) | Channel Atom feeds still work with no key |
-| `URLHAUS_AUTH_KEY` | abuse.ch URLhaus & ThreatFox API key | URLhaus / ThreatFox stay `Pending configuration` |
-| `GOOGLE_SAFE_BROWSING_KEY` | Google Safe Browsing lookup in **Check a URL** | Service skipped in URL check |
-| `VIRUSTOTAL_API_KEY` | VirusTotal URL check (capped at 4/min, 480/day, 1h cache) | Service skipped in URL check |
-| `META_PAGE_ID` / `META_PAGE_ACCESS_TOKEN` | Auto-share top alerts to your own Facebook Page | Auto-sharing disabled (`META_PAGE_MAX_POSTS_PER_DAY=6`) |
-| `META_OEMBED_TOKEN` | Preview submitted Facebook/Instagram links | Moderators review submitted links manually |
-| `META_ACCESS_TOKEN`, `THREADS_ACCESS_TOKEN`, `X_BEARER_TOKEN`, `TIKTOK_CLIENT_KEY`, `TELEGRAM_BOT_TOKEN`, `BLUESKY_HANDLE`, `PHISHTANK_APP_KEY`, `NEWSLETTER_IMAP_*` | Platform-specific connectors | Affected connectors remain `Pending configuration` |
-| `CLAMAV_HOST` / `CLAMAV_PORT` | Malware scanning for uploaded evidence/media | Uploads marked `skipped` and kept private until moderator review |
-| `USE_S3`, `S3_*`, `AWS_*` | S3 / Cloudflare R2 / MinIO object storage | Local filesystem storage (`media/` & `private_media/`) |
-
----
-
-## Testing & Build Verification
-
-### Backend Tests (87 tests, fixture-backed, no network required)
 ```bash
-cd backend
-python manage.py test tests
+cd backend && python manage.py test tests     # fixture-backed, no network, no real keys
+cd frontend && npm run typecheck && npm run build
 ```
-Inside Docker (running in a clean environment so `.env` credentials do not override test isolation):
-```bash
-docker compose exec -T backend env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/home/app DJANGO_SETTINGS_MODULE=config.settings.dev python manage.py test tests
-```
-Covers auth, privacy/PII redaction, upload quarantine, moderation, statistics, theme contrast/versioning, Bangla/English classifier, 82-source connector seeding, deduplication, publishing rules A–D, robots.txt/ToS compliance, publisher autodiscovery, IMAP newsletters, link submissions, and v7 Facebook/3D network APIs.
 
-### Frontend Typecheck & Production Build
+Coverage includes auth, PII redaction, evidence quarantine, moderation, statistics, theme contrast and versioning,
+the Bangla/English classifier, connector seeding, deduplication, publishing rules A–D, `robots.txt` compliance,
+publisher autodiscovery, IMAP newsletters, link submissions, and the v7 Facebook/3D-network APIs.
+
+Useful operational checks:
+
 ```bash
-cd frontend
-npm run typecheck
-npm run build
+python manage.py check                 # configuration sanity
+python manage.py check_keys            # which connector credentials are present
+python manage.py retriage --dry-run    # what would leave the public feed under current rules
 ```
 
 ---
 
-## Project Structure & Documentation
+## Repository layout
 
 ```text
 scam-guard-modification/
 ├── backend/
-│   ├── config/settings/{base,dev,prod}.py   # Environment-specific Django configuration
-│   ├── apps/
-│   │   ├── accounts/        # Custom User, roles, cookie-based JWT auth, email verification
-│   │   ├── reports/         # ScamReport, private Evidence, Incident grouping, status history
-│   │   ├── community/       # Posts, stories, quarantined PostMedia, comments, reactions, saves
-│   │   ├── moderation/      # Unified queue, actions, flags, takedowns, append-only AuditLog
-│   │   ├── intelligence/    # ScamCategory taxonomy, ScamIntelligence briefs, URL checker
-│   │   ├── analytics/       # Derived statistics, trends, k-anonymous geography, CSV export
-│   │   ├── sources/         # SourcePlatform, SourceConnector, encrypted Credentials, SocialEmbed, Facebook Page share
-│   │   ├── collector/       # Keyless/keyed connectors, webpolicy (robots.txt), pipeline, Celery tasks
-│   │   ├── classifier/      # Local Bangla/English TF-IDF + Logistic Regression model & attribute extractor
-│   │   ├── scams/           # ScamPost, DuplicateRecord, AdminReview, PublishingPolicy, LinkSubmission
-│   │   ├── ai_assistant/    # AIProvider abstraction, analyzer, CyberAid, enrichment, optional OCR
-│   │   ├── site_config/     # Theme Studio (versioned tokens) & Homepage Builder
-│   │   └── awareness/, recovery/, notifications/, news/, video/, integrations/, core/
-│   └── tests/               # 87 automated tests + fixtures
+│   ├── config/settings/{base,dev,prod}.py    # environment-specific settings
+│   ├── apps/                                 # 19 Django apps (see table above)
+│   ├── tests/                                # automated tests + fixtures
+│   ├── classifier_models/                    # trained model artefacts (joblib)
+│   └── requirements/{base,dev,prod}.txt
 ├── frontend/
-│   ├── src/
-│   │   ├── app/             # Router, error boundary, query/auth providers
-│   │   ├── pages/           # Public pages, feeds (/alerts, /sources, ...), and control/ room
-│   │   ├── features/        # 3D Source Network (three.js), cards, community, home showcase
-│   │   ├── components/      # Layout & shadcn-style UI primitives
-│   │   ├── services/        # TanStack Query hooks
-│   │   ├── lib/             # Axios API client & dynamic theme engine
-│   │   └── store/           # Zustand auth store
-│   └── nginx.conf           # SPA routing, CSP/security headers, reverse proxy
-├── docs/                    # Architecture, DB, API, Compliance, Sources, Facebook, Deployment, Testing
-├── docker-compose.yml       # Full 6-service stack (+ optional clamav profile)
-└── .env.example             # Environment variable template
+│   ├── src/{app,pages,features,components,services,lib,store,types}
+│   ├── nginx.conf                            # SPA routing, CSP, reverse proxy
+│   └── package.json
+├── docs/                                     # architecture, DB, API, sources, compliance, deployment
+├── logs/                                     # django.log, collector.log (local development)
+├── docker-compose.yml                        # full stack (+ optional clamav profile)
+└── .env.example
 ```
 
-| Documentation | Contents |
+---
+
+## Documentation
+
+| File | Contents |
 |---|---|
-| [docs/PROJECT_ARCHITECTURE.md](docs/PROJECT_ARCHITECTURE.md) | System design, Django apps, data flow, trust & safety model |
-| [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Models, relationships, indexes, public vs. private field separation |
-| [docs/API_SPECIFICATION.md](docs/API_SPECIFICATION.md) | Endpoint groups, authentication, pagination, rate limits ([docs/openapi.yml](docs/openapi.yml)) |
-| [docs/SOURCES.md](docs/SOURCES.md) | All 82 connectors, deduplication, publishing rules A–D, required credentials |
-| [docs/FACEBOOK.md](docs/FACEBOOK.md) | Official Page Plugin & Graph API Page-sharing setup |
-| [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | `robots.txt`, crawl-delay, no-scraping enforcement, privacy & operator rules |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Production deployment, backups, restore, monitoring, launch checklist |
-| [docs/TESTING.md](docs/TESTING.md) | Test coverage details and manual collector verification commands |
-| [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) | Implementation phase status and pre-launch checklist |
+| [docs/PROJECT_ARCHITECTURE.md](docs/PROJECT_ARCHITECTURE.md) | System design, apps, trust-and-safety model |
+| [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Models, relationships, indexes, public/private fields |
+| [docs/API_SPECIFICATION.md](docs/API_SPECIFICATION.md) | Endpoints, auth, pagination, rate limits |
+| [docs/SOURCES.md](docs/SOURCES.md) | All 82 connectors, deduplication, credentials |
+| [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | `robots.txt`, crawl-delay, privacy and operator rules |
+| [docs/FACEBOOK.md](docs/FACEBOOK.md) | Page Plugin and Graph API sharing |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Deployment, backups, restore, monitoring |
+| [docs/TESTING.md](docs/TESTING.md) | Test coverage and manual verification |
+| [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) | Phase status and pre-launch checklist |
+
+---
+
+## Known limitations
+
+- **Credentials.** Connectors for Facebook/Instagram, X, TikTok, Telegram, Bluesky, Reddit's API and IMAP
+  newsletters stay `pending_configuration` until their keys are set. Reddit's public RSS endpoints currently
+  return 403/404.
+- **A 3B local model is small.** It handles the samples tested here, but Bangla nuance and long texts degrade.
+  Refinement is therefore off inside automatic collection by default.
+- **Legal review.** Privacy policy, terms and guidelines are drafts and require review by Bangladeshi counsel.
+- **CAPTCHA.** Registration and guest reports have a honeypot and rate limits but no CAPTCHA yet.
+- **Two news surfaces.** Public scam news comes from the collected intelligence feed (`/alerts`, `/scam-news`, home page). The separate `/news` page reads the `news` app's `NewsArticle` table, which stays empty until that ingestion pipeline is enabled — it is not the same data.
+- **Media redaction.** Faces and numbers inside screenshots are not redacted automatically; moderators review media.

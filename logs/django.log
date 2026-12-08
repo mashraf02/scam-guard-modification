@@ -1,0 +1,42 @@
+Unauthorized: /api/v1/auth/login/
+{"ts": 1796627502.653, "level": "WARNING", "logger": "django.request", "msg": "Unauthorized: /api/v1/auth/login/", "request_id": null}
+"POST /api/v1/auth/login/ HTTP/1.1" 401 92
+Unauthorized: /api/v1/auth/login/
+{"ts": 1796627605.445, "level": "WARNING", "logger": "django.request", "msg": "Unauthorized: /api/v1/auth/login/", "request_id": null}
+"POST /api/v1/auth/login/ HTTP/1.1" 401 92
+Unauthorized: /api/v1/notifications/unread/
+{"ts": 1796629169.662, "level": "WARNING", "logger": "django.request", "msg": "Unauthorized: /api/v1/notifications/unread/", "request_id": null}
+"GET /api/v1/notifications/unread/ HTTP/1.1" 401 406
+Unauthorized: /api/v1/notifications/unread/
+{"ts": 1796630070.48, "level": "WARNING", "logger": "django.request", "msg": "Unauthorized: /api/v1/notifications/unread/", "request_id": null}
+"GET /api/v1/notifications/unread/ HTTP/1.1" 401 406
+Unauthorized: /api/v1/site-config/
+{"ts": 1796631782.354, "level": "WARNING", "logger": "django.request", "msg": "Unauthorized: /api/v1/site-config/", "request_id": null}
+"GET /api/v1/site-config/ HTTP/1.1" 401 406
+Unauthorized: /api/v1/admin/moderation/counts/
+{"ts": 1796631782.381, "level": "WARNING", "logger": "django.request", "msg": "Unauthorized: /api/v1/admin/moderation/counts/", "request_id": null}
+"GET /api/v1/admin/moderation/counts/ HTTP/1.1" 401 406
+Unauthorized: /api/v1/statistics/
+{"ts": 1796631782.391, "level": "WARNING", "logger": "django.request", "msg": "Unauthorized: /api/v1/statistics/", "request_id": null}
+"GET /api/v1/statistics/?period=30d HTTP/1.1" 401 406
+Unauthorized: /api/v1/statistics/trends/
+{"ts": 1796631782.396, "level": "WARNING", "logger": "django.request", "msg": "Unauthorized: /api/v1/statistics/trends/", "request_id": null}
+"GET /api/v1/statistics/trends/?period=30d&granularity=day HTTP/1.1" 401 406
+Unauthorized: /api/v1/admin/integrations/status/
+{"ts": 1796631782.401, "level": "WARNING", "logger": "django.request", "msg": "Unauthorized: /api/v1/admin/integrations/status/", "request_id": null}
+"GET /api/v1/admin/integrations/status/ HTTP/1.1" 401 406
+Unauthorized: /api/v1/admin/connectors/
+{"ts": 1796631782.406, "level": "WARNING", "logger": "django.request", "msg": "Unauthorized: /api/v1/admin/connectors/", "request_id": null}
+"GET /api/v1/admin/connectors/ HTTP/1.1" 401 406
+Unauthorized: /api/v1/admin/review/07aafab2-e7b0-4ed2-879b-d3f6fdc43f70/act/
+{"ts": 1796634300.159, "level": "WARNING", "logger": "django.request", "msg": "Unauthorized: /api/v1/admin/review/07aafab2-e7b0-4ed2-879b-d3f6fdc43f70/act/", "request_id": null}
+"POST /api/v1/admin/review/07aafab2-e7b0-4ed2-879b-d3f6fdc43f70/act/ HTTP/1.1" 401 406
+Unauthorized: /api/v1/admin/moderation/counts/
+{"ts": 1796639143.8, "level": "WARNING", "logger": "django.request", "msg": "Unauthorized: /api/v1/admin/moderation/counts/", "request_id": null}
+"GET /api/v1/admin/moderation/counts/ HTTP/1.1" 401 406
+Unauthorized: /api/v1/admin/moderation/counts/
+{"ts": 1796640044.945, "level": "WARNING", "logger": "django.request", "msg": "Unauthorized: /api/v1/admin/moderation/counts/", "request_id": null}
+"GET /api/v1/admin/moderation/counts/ HTTP/1.1" 401 406
+Unauthorized: /api/v1/admin/moderation/counts/
+{"ts": 1796723852.217, "level": "WARNING", "logger": "django.request", "msg": "Unauthorized: /api/v1/admin/moderation/counts/", "request_id": null}
+"GET /api/v1/admin/moderation/counts/ HTTP/1.1" 401 406

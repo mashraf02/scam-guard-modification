@@ -2,7 +2,7 @@
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Count, Max, Q
+from django.db.models import Count, F, Max, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
@@ -102,13 +102,15 @@ def feed_home(request):
     from apps.reports.models import ScamReport
 
     pub = ScamPost.objects.filter(publication_status="published").select_related("category").prefetch_related("duplicates")
+    # Newest story first, by the article's own date (a backfilled old article never outranks today's news).
+    newest = pub.order_by(F("published_at").desc(nulls_last=True), "-collected_at")
     week = timezone.now() - timedelta(days=7)
     trending = (pub.filter(collected_at__gte=week, category__isnull=False).values("category__slug", "category__name",
                 "category__icon", "category__color").annotate(n=Count("id")).order_by("-n")[:8])
     # One card per source name (a source can appear under several source types).
     by_source = list(pub.values("source_name").annotate(n=Count("id"), source_type=Max("source_type")).order_by("-n")[:8])
     for s in by_source:
-        s["latest"] = _mini(pub.filter(source_name=s["source_name"])[:2])
+        s["latest"] = _mini(newest.filter(source_name=s["source_name"])[:2])
     reported = (ScamReport.objects.exclude(status__in=["rejected", "archived"]).values("category__slug", "category__name")
                 .annotate(n=Count("id")).order_by("-n")[:6])
     urls = SuspiciousURL.objects.filter(is_published=True, bangladesh_related=True).order_by("-first_seen")[:8]
@@ -116,11 +118,11 @@ def feed_home(request):
         "counts": {"published": pub.count(), "last_24h": pub.filter(collected_at__gte=timezone.now() - timedelta(days=1)).count(),
                    "sources": pub.values("source_name").distinct().count(),
                    "suspicious_urls": SuspiciousURL.objects.filter(is_published=True, bangladesh_related=True).count()},
-        "latest": _mini(pub.order_by("-collected_at")[:9]),
-        "ai_detected": _mini(pub.filter(publish_label="ai_detected").order_by("-collected_at")[:6]),
-        "official": _mini(pub.filter(source_type="government")[:4]),
-        "news": _mini(pub.filter(SECTIONS["news"])[:6]),
-        "videos": _mini(pub.exclude(video_id="").filter(embeddable=True)[:6]),
+        "latest": _mini(newest[:9]),
+        "ai_detected": _mini(newest.filter(publish_label="ai_detected")[:6]),
+        "official": _mini(newest.filter(source_type="government")[:4]),
+        "news": _mini(newest.filter(SECTIONS["news"])[:6]),
+        "videos": _mini(newest.exclude(video_id="").filter(embeddable=True)[:6]),
         "trending_categories": [{"slug": t["category__slug"], "name": t["category__name"], "icon": t["category__icon"],
                                  "color": t["category__color"], "count": t["n"]} for t in trending],
         "by_source": by_source,

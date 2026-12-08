@@ -34,6 +34,27 @@ BN_CHARS = re.compile(r"[ঀ-৿]")
 LATIN = re.compile(r"[A-Za-z]")
 BANGLISH = re.compile(r"\b(apni|apnar|taka|tk|bikash|vai|bhai|kore|korte|hobe|ache|nai|amar|tomar|dilam|pathan|bolse)\b", re.I)
 
+# Fraud vocabulary. The TF-IDF model scores general news highly, so publishing needs this explicit scam-intent
+# signal on top of the score; it is what keeps politics, sport and entertainment out of the feed.
+FRAUD_TERMS_EN = re.compile(
+    r"\b(scam|scams|scammer|scammers|scamming|scammed|fraud|frauds|fraudster|fraudsters|fraudulent|phishing|phish|"
+    r"swindle|swindler|swindled|ponzi|extortion|extortionist|forgery|forged|forger|counterfeit|hacked|hacking|hacker|hackers|"
+    r"cybercrime|cyber-crime|cheated|duped|rip-off|ripoff|blackmail|money laundering|identity theft|embezzle|"
+    r"embezzlement|otp fraud|fake note|fake currency|fake certificate|fake document|fake job|fake call|fake website)\b", re.I)
+# Strong terms only: ambiguous words (ফাঁদ = trap, সাইবার = cyber, গায়েব = vanished) appear in ordinary
+# news, so they cannot on their own make an item publishable.
+FRAUD_TERMS_BN = re.compile(
+    r"প্রতার|প্রতারণ|প্রতারক|জালিয়াত|জাল টাকা|জাল নোট|জাল সনদ|জাল সার্টিফিকেট|জাল দলিল|ভুয়া|ভুয়ো|"
+    r"হ্যাক|আত্মসাৎ|লোপাট|হাতিয়ে|ওটিপি|পিন কোড|ফিশিং|স্ক্যাম|টাকা পাচার|চাঁদাবাজ|ব্ল্যাকমেইল")
+
+
+def fraud_signal(text: str) -> list[str]:
+    """Words in the text that state a scam/fraud, e.g. ['fraud', 'ভুয়া']. Empty list = no explicit signal."""
+    raw = text or ""
+    hits = {m.group(0).lower() for m in FRAUD_TERMS_EN.finditer(raw)}
+    hits.update(m.group(0) for m in FRAUD_TERMS_BN.finditer(raw))
+    return sorted(hits)
+
 
 def detect_language(text: str) -> str:
     bn, en = len(BN_CHARS.findall(text or "")), len(LATIN.findall(text or ""))

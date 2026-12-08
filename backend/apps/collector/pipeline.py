@@ -67,11 +67,17 @@ def _categories():
     return m
 
 
-def decide(connector: SourceConnector, relevance: float, country: str, pol: PublishingPolicy):
-    """Publishing rules. Returns (publication_status, label, rule, verification_status)."""
+def decide(connector: SourceConnector, relevance: float, country: str, pol: PublishingPolicy, signals=(), confirmed=False):
+    """Publishing rules. Returns (publication_status, label, rule, verification_status).
+
+    A scam-intent signal is required as well as the relevance score: the local model rates general news highly,
+    so trust tier + score alone used to publish politics, sport and entertainment.
+    """
     if not pol.auto_publish_enabled:
         return "held", "", None, "unverified"
     if pol.bangladesh_only and country != "Bangladesh" and not connector.config.get("bangladesh_source"):
+        return "held", "", None, "unverified"
+    if not (signals or confirmed):
         return "held", "", None, "unverified"
     if connector.trust_tier in TRUSTED and relevance >= pol.min_relevance_trusted:
         return "published", "source", "A", "unverified"          # Rule A
@@ -102,6 +108,9 @@ def process_item(connector: SourceConnector, raw: RawItem, task: MonitoringTask,
 
     summary, method = extractive_summary(raw.title, raw.description), "extractive"
     category_slug, confidence = res.category, res.confidence
+    # Explicit scam intent in the text itself; the LLM (when configured) can confirm it instead.
+    signals = engine.fraud_signal(f"{raw.title} {raw.description}")
+    confirmed = False
     if use_llm and res.relevance < 0.9:
         from apps.classifier.llm import refine
 
@@ -109,6 +118,7 @@ def process_item(connector: SourceConnector, raw: RawItem, task: MonitoringTask,
             if not r.get("is_scam_related"):
                 task.irrelevant += 1
                 return
+            confirmed = True
             if r.get("category"):
                 category_slug, confidence = r["category"], max(confidence, r["confidence"])
             if r.get("summary"):
@@ -116,7 +126,7 @@ def process_item(connector: SourceConnector, raw: RawItem, task: MonitoringTask,
     cat_id = _categories().get(category_slug)
     cat = ScamCategory.objects.filter(pk=cat_id).first() if cat_id else None
     attrs = extract(raw.title, raw.description, cat, res.language, res.keyword_hits)
-    status, label, rule, verification = decide(connector, res.relevance, attrs["country"], pol)
+    status, label, rule, verification = decide(connector, res.relevance, attrs["country"], pol, signals, confirmed)
 
     try:
         with transaction.atomic():
