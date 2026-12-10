@@ -131,7 +131,7 @@ export interface SuspiciousUrl {
 }
 export interface FeedHome {
   counts: { published: number; last_24h: number; sources: number; suspicious_urls: number };
-  latest: FeedItem[]; ai_detected: FeedItem[]; official: FeedItem[]; news: FeedItem[]; videos: FeedItem[];
+  latest: FeedItem[]; ai_detected: FeedItem[]; official: FeedItem[]; news: FeedItem[]; videos: FeedItem[]; social: FeedItem[];
   trending_categories: (CategoryMini & { count: number })[];
   by_source: { source_name: string; source_type: string; n: number; latest: FeedItem[] }[];
   most_reported: { slug: string; name: string; count: number }[];

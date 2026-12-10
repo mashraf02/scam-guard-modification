@@ -1,7 +1,7 @@
 import {
   Bell, BookOpen, Bot, ChartNoAxesColumn, ChevronDown, FileWarning, Flag, LayoutDashboard, LifeBuoy, LogOut, Menu as MenuIcon,
   MessagesSquare, Newspaper, Radar, ScanSearch, Search, ShieldCheck, Tv, User as UserIcon, Users,
-  Briefcase, Fish, Globe, Link2, Orbit, Send, Siren, TrendingUp, Wallet,
+  Briefcase, Fish, Globe, GraduationCap, Link2, Orbit, Send, Siren, TrendingUp, Wallet,
 } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -37,6 +37,7 @@ export const NAV = [
     { to: "/track", label: "Track a report", desc: "Check status with your report code", icon: FileWarning },
   ]},
   { label: "Learn", items: [
+    { to: "/literacy", label: "Scam literacy", desc: "How ScamGuard works, interactive guide and link check", icon: GraduationCap },
     { to: "/awareness", label: "Scam awareness", desc: "Guides, checklists and explainers", icon: BookOpen },
     { to: "/community", label: "Community", desc: "Warnings and stories from people", icon: Users },
     { to: "/statistics", label: "Statistics", desc: "Figures from collected records", icon: ChartNoAxesColumn },
@@ -137,8 +138,11 @@ export function SiteHeader() {
               </MenuContent>
             </Menu>
           ))}
-          <NavLink to="/recovery" className={({ isActive }) => cn("rounded-sg px-3 py-2 text-[13.5px] font-medium hover:text-foreground", isActive ? "text-foreground" : "text-muted")}>
+          <NavLink to="/recovery" className={({ isActive }) => cn("whitespace-nowrap rounded-sg px-3 py-2 text-[13.5px] font-medium hover:text-foreground", isActive ? "text-foreground" : "text-muted")}>
             Recovery
+          </NavLink>
+          <NavLink to="/literacy" className={({ isActive }) => cn("whitespace-nowrap rounded-sg px-3 py-2 text-[13.5px] font-medium hover:text-foreground", isActive ? "text-foreground" : "text-muted")}>
+            Scam Literacy
           </NavLink>
         </nav>
         <div className="ml-auto flex items-center gap-1.5">

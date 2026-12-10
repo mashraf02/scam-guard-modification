@@ -45,13 +45,24 @@ TV = [
     ("somoy", "Somoy TV", "somoynews.tv", "bn", "UCxHoBXkY88Tb8z1Ssj6CWsQ"),
     ("jamuna", "Jamuna TV", "jamuna.tv", "bn", "UCN6sm8iHiPd0cnoUardDAnw"),
     ("channel24", "Channel 24", "channel24bd.tv", "bn", "UCHLqIOMPk20w-6cFgkA90jw"),
-    ("ekattor", "Ekattor TV", "ekattor.tv", "bn", ""), ("ntv", "NTV", "ntvbd.com", "bn", "UCUDQdVsKssximyFwg4IxnOQ"),
-    ("rtv", "RTV", "rtvonline.com", "bn", ""), ("dbc", "DBC News", "dbcnews.tv", "bn", ""),
+    ("ekattor", "Ekattor TV", "ekattor.tv", "bn", "UCtqvtAVmad5zywaziN6CbfA"),
+    ("ntv", "NTV", "ntvbd.com", "bn", "UCUDQdVsKssximyFwg4IxnOQ"),
+    ("rtv", "RTV", "rtvonline.com", "bn", "UC2P5Fd5g41Gtdqf0Uzh8Qaw"),
+    ("dbc", "DBC News", "dbcnews.tv", "bn", "UCUvXoiDEKI8VZJrr58g4VAw"),
     ("independent", "Independent Television", "independent24.com", "bn", "UCATUkaOHwO9EP_W87zCiPbA"),
-    ("atn", "ATN News", "atnnewstv.com", "bn", ""),
+    ("atn", "ATN News", "atnnewstv.com", "bn", "UC9Rgo0CrNyd7OWliLekqqGA"),
 ]
-# Extra YouTube uploads from news publishers (verified channel IDs)
-EXTRA_YT = {"bdnews24": "UCjFMRqrsABGBh-6eFUlMuAA", "tbs": "UCUNEzmQ3zcifrhn0HwCgjYg"}
+# Extra YouTube uploads from news publishers (verified official channel IDs)
+EXTRA_YT = {
+    "prothomalo": "UCeG7m5-AJ4I0H4EIleIty4Q",
+    "dailystar": "UCKSJ5rTXq-pYgAmAOhVS_zQ",
+    "dhakatribune": "UCB58cDLM3zZlgV6iIG9bdoQ",
+    "bdnews24": "UCjFMRqrsABGBh-6eFUlMuAA",
+    "tbs": "UCUNEzmQ3zcifrhn0HwCgjYg",
+    "banglatribune": "UCPbpOnmqK8O_FC4ejdzDTHQ",
+    "dhakapost": "UCuzoe7B4zeAKhdhcNKsQJ1w",
+}
+PROMINENT_YT_CHANNELS = list(dict.fromkeys([*EXTRA_YT.values(), *[yt for *_, yt in TV if yt]]))
 
 
 def P(key, name, kind, website="", notes="", docs=""):
@@ -133,13 +144,14 @@ class Command(BaseCommand):
         C(gd, "GDELT · Bangla-language outlets", "gdelt", trust="established", interval=60,
           config={"query": "(প্রতারণা OR প্রতারক OR জালিয়াতি) sourcelang:bengali", "timespan": "1d", "bangladesh_source": True})
 
-        # ---- Video
+        # ---- Video (prominent Bangladeshi news & TV channels only)
         yt = P("youtube", "YouTube", "video", "https://www.youtube.com",
-               "Channel feeds need no key. Search across YouTube needs a free YouTube Data API key.",
+               "Prominent news & TV channel feeds need no key. API search is restricted to verified news channels.",
                "https://developers.google.com/youtube/v3/getting-started")
-        C(yt, "YouTube · keyword search (API)", "youtube_api", trust="community", interval=180,
-          config={"queries": ["প্রতারণা প্রতারক চক্র", "bkash nagad scam", "online fraud bangladesh"], "region": "BD", "max": 25,
-                  "note": "3 searches/hour ≈ 7,300 of the 10,000 free daily units"})
+        C(yt, "YouTube · keyword search (API)", "youtube_api", trust="established", interval=360,
+          config={"channel_ids": PROMINENT_YT_CHANNELS, "queries": ["প্রতারণা|জালিয়াতি|ভুয়া|হ্যাক|scam|fraud"],
+                  "region": "BD", "max": 20, "bangladesh_source": True,
+                  "note": "Searches only verified Bangladeshi news & TV YouTube channels"})
 
         # ---- Social media (official APIs only)
         fb = P("facebook", "Facebook", "social", "https://facebook.com",

@@ -8,6 +8,7 @@ import Home from "@/pages/Home";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const p = <T extends React.ComponentType<any>>(loader: () => Promise<{ default: T }>) => lazy(loader);
+const Literacy = p(() => import("@/pages/Literacy"));
 const Scams = p(() => import("@/pages/Scams"));
 const ScamDetail = p(() => import("@/pages/ScamDetail"));
 const Intelligence = p(() => import("@/pages/Intelligence"));
@@ -113,6 +114,7 @@ export default function App() {
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<Home />} />
+          <Route path="literacy" element={<Literacy />} />
           <Route path="scams" element={<Scams />} />
           <Route path="scams/:slug" element={<ScamDetail />} />
           <Route path="intelligence" element={<Intelligence />} />

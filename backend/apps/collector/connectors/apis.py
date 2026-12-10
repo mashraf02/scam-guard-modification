@@ -40,30 +40,41 @@ class YouTubeAPIConnector(BaseConnector):
     source_type = "video"
     required_credentials = ["YOUTUBE_API_KEY"]
     access_notes = "Free key from Google Cloud Console → APIs & Services → YouTube Data API v3 (10,000 units/day)."
-    config_help = '{"queries": ["প্রতারণা", "bkash scam"], "region": "BD", "max": 25}'
+    config_help = '{"channel_ids": ["UC..."], "queries": ["প্রতারণা|জালিয়াতি|scam|fraud"], "region": "BD", "max": 25}'
     daily_limit, quota_unit = 10000, "units"
 
     def fetch(self):
         key = self.credential("YOUTUBE_API_KEY")
-        queries = self.config.get("queries", ["প্রতারণা", "scam bangladesh"])
-        self.check_quota(101 * len(queries))  # search = 100 units, video details = 1
-        for q in queries:
-            data = self.get("https://www.googleapis.com/youtube/v3/search", cost=100, params={
-                "key": key, "part": "snippet", "q": q, "type": "video", "order": "date", "regionCode": self.config.get("region", "BD"),
-                "maxResults": min(int(self.config.get("max", 25)), 50)}).json()
-            ids = [i["id"]["videoId"] for i in data.get("items", []) if i.get("id", {}).get("videoId")]
-            if not ids:
-                continue
-            details = self.get("https://www.googleapis.com/youtube/v3/videos", params={
-                "key": key, "part": "snippet,status", "id": ",".join(ids)}).json()
-            for d in details.get("items", []):
-                sn, st = d["snippet"], d.get("status", {})
-                th = sn.get("thumbnails", {})
-                yield RawItem(title=sn.get("title", ""), url=f"https://www.youtube.com/watch?v={d['id']}", video_id=d["id"],
-                              description=sn.get("description", "")[:3000], author=sn.get("channelTitle", ""),
-                              published_at=parse_datetime(sn["publishedAt"]) if sn.get("publishedAt") else None,
-                              thumbnail=(th.get("high") or th.get("medium") or th.get("default") or {}).get("url", ""),
-                              embeddable=st.get("embeddable", True))
+        queries = self.config.get("queries", ["প্রতারণা|জালিয়াতি|ভুয়া|হ্যাক|scam|fraud"])
+        channel_ids = [c for c in self.config.get("channel_ids", []) if c]
+        allowed = set(channel_ids)
+        targets = channel_ids or [None]
+        self.check_quota(101 * len(queries) * len(targets))  # search = 100 units, video details = 1
+        for cid in targets:
+            for q in queries:
+                params = {
+                    "key": key, "part": "snippet", "q": q, "type": "video", "order": "date",
+                    "regionCode": self.config.get("region", "BD"),
+                    "maxResults": min(int(self.config.get("max", 25)), 50),
+                }
+                if cid:
+                    params["channelId"] = cid
+                data = self.get("https://www.googleapis.com/youtube/v3/search", cost=100, params=params).json()
+                ids = [i["id"]["videoId"] for i in data.get("items", []) if i.get("id", {}).get("videoId")]
+                if not ids:
+                    continue
+                details = self.get("https://www.googleapis.com/youtube/v3/videos", params={
+                    "key": key, "part": "snippet,status", "id": ",".join(ids)}).json()
+                for d in details.get("items", []):
+                    sn, st = d["snippet"], d.get("status", {})
+                    if allowed and sn.get("channelId") not in allowed:
+                        continue
+                    th = sn.get("thumbnails", {})
+                    yield RawItem(title=sn.get("title", ""), url=f"https://www.youtube.com/watch?v={d['id']}", video_id=d["id"],
+                                  description=sn.get("description", "")[:3000], author=sn.get("channelTitle", ""),
+                                  published_at=parse_datetime(sn["publishedAt"]) if sn.get("publishedAt") else None,
+                                  thumbnail=(th.get("high") or th.get("medium") or th.get("default") or {}).get("url", ""),
+                                  embeddable=st.get("embeddable", True))
 
 
 # ---------------- Social media (official APIs only)

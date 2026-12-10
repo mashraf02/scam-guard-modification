@@ -123,6 +123,7 @@ def feed_home(request):
         "official": _mini(newest.filter(source_type="government")[:4]),
         "news": _mini(newest.filter(SECTIONS["news"])[:6]),
         "videos": _mini(newest.exclude(video_id="").filter(embeddable=True)[:6]),
+        "social": _mini(newest.filter(SECTIONS["social"])[:6]),
         "trending_categories": [{"slug": t["category__slug"], "name": t["category__name"], "icon": t["category__icon"],
                                  "color": t["category__color"], "count": t["n"]} for t in trending],
         "by_source": by_source,

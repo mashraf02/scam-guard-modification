@@ -7,8 +7,7 @@ import { ArticleCard, ReportCard } from "@/features/cards";
 import { PostCard } from "@/features/community/PostCard";
 import { FeedCard, LabelBadge, SOURCE_TYPE, SourceLine, UrlRow, VideoCard } from "@/features/feed/FeedCard";
 import { PixelField } from "@/features/feed/Pixels";
-import { FinalCta, HowItWorks, LuxHero, NetworkSection, SourcesMarquee } from "@/features/home/Showcase";
-import { Story } from "@/features/home/Story";
+import { SourcesMarquee } from "@/features/home/Showcase";
 import { compact } from "@/lib/utils";
 import { useArticles, useFeedHome, usePosts, usePublicReports, useRecoveryGuides, useSiteConfig } from "@/services/queries";
 import type { FeedHome, HomeSection } from "@/types/api";
@@ -19,10 +18,6 @@ type P = { s: HomeSection; d?: FeedHome };
 const NotYet = ({ what }: { what: string }) => (
   <EmptyState icon={Radar} title={`No ${what} collected yet`} body="Sources are checked on a schedule. Real items appear here as soon as a source reports them." />
 );
-
-function Hero({ d }: P) {
-  return <LuxHero d={d} />;
-}
 
 function QuickStats({ d }: P) {
   if (!d) return null;
@@ -48,7 +43,7 @@ function QuickStats({ d }: P) {
 
 function LatestAlerts({ s, d }: P) {
   return (
-    <section className={`${wrap} py-20`}>
+    <section className={`${wrap} pb-20 pt-10`}>
       <SectionHeading eyebrow="Live feed" title={s.title} to="/alerts" description={s.description || "Newest items from every source, as they're collected."} />
       {!d ? <Skeleton className="h-72" /> : d.latest.length === 0 ? <NotYet what="alerts" /> : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -112,7 +107,8 @@ function AiDetected({ s, d }: P) {
 function News({ s, d }: P) {
   return (
     <section className={`${wrap} py-20`}>
-      <SectionHeading eyebrow="Newspapers & TV" title={s.title} to="/scam-news" />
+      <SectionHeading eyebrow="Traditional news" title={s.title} to="/scam-news"
+        description={s.description || "Cybercrime and fraud reports from Bangladeshi newspapers, TV portals and official advisories."} />
       {!d ? <Skeleton className="h-60" /> : d.news.length === 0 ? <NotYet what="news" /> : (
         <div className="grid gap-x-8 gap-y-1 md:grid-cols-2">
           {d.news.map((it) => (
@@ -132,11 +128,26 @@ function Videos({ s, d }: P) {
   return (
     <section className="bg-[color-mix(in_srgb,var(--sg-primary)_7%,var(--sg-background))]">
       <div className={`${wrap} py-20`}>
-        <SectionHeading eyebrow="Watch here" title={s.title} to="/videos" description={s.description || "Reports from Bangladeshi TV and publishers on YouTube. Press play to watch without leaving ScamGuard."} />
+        <SectionHeading eyebrow="YouTube · Prominent news channels" title={s.title} to="/videos"
+          description={s.description || "Video reports from verified Bangladeshi news & TV YouTube channels. Press play to watch without leaving ScamGuard."} />
         {!d ? <Skeleton className="h-60" /> : d.videos.length === 0 ? <NotYet what="videos" /> : (
           <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">{d.videos.slice(0, 6).map((v) => <VideoCard key={v.id} item={v} />)}</div>
         )}
       </div>
+    </section>
+  );
+}
+
+function SocialMedia({ s, d }: P) {
+  return (
+    <section className={`${wrap} py-20`}>
+      <SectionHeading eyebrow="Social media" title={s.title} to="/social-feed"
+        description={s.description || "Public posts from community forums and authorised social channels, labelled until reviewed."} />
+      {!d ? <Skeleton className="h-60" /> : d.social.length === 0 ? <NotYet what="social media posts" /> : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {d.social.slice(0, 6).map((it) => <FeedCard key={it.id} item={it} />)}
+        </div>
+      )}
     </section>
   );
 }
@@ -282,9 +293,21 @@ function Assistant({ s }: P) {
 }
 
 const SECTIONS: Record<string, (p: P) => JSX.Element | null> = {
-  hero: Hero, sources_marquee: () => <SourcesMarquee />, story: () => <Story />, how_it_works: () => <HowItWorks />, source_network: () => <NetworkSection />, final_cta: () => <FinalCta />, quick_stats: QuickStats, latest_alerts: LatestAlerts, trending_categories: Trending, ai_detected: AiDetected,
-  news: News, videos: Videos, source_wise: SourceWise, most_reported: MostReported, suspicious_urls: SuspiciousUrls,
+  sources_marquee: () => <SourcesMarquee />, quick_stats: QuickStats, latest_alerts: LatestAlerts, trending_categories: Trending, ai_detected: AiDetected,
+  news: News, videos: Videos, social: SocialMedia, source_wise: SourceWise, most_reported: MostReported, suspicious_urls: SuspiciousUrls,
   recent_reports: RecentReports, victim_stories: VictimStories, guides: Guides, recovery: Recovery, assistant: Assistant,
+};
+
+// Keep fetched news and alerts at the top of the dashboard before stats and awareness sections.
+const PRIORITY: Record<string, number> = {
+  latest_alerts: 0,
+  news: 1,
+  videos: 2,
+  social: 3,
+  ai_detected: 4,
+  source_wise: 5,
+  sources_marquee: 6,
+  quick_stats: 7,
 };
 
 export default function Home() {
@@ -293,12 +316,14 @@ export default function Home() {
   const { data: site, isLoading } = useSiteConfig(preview);
   const { data: feed } = useFeedHome();
   if (isLoading) return <div className={`${wrap} space-y-4 py-20`}><Skeleton className="h-16 w-2/3" /><Skeleton className="h-10 w-1/2" /></div>;
+  const sections = (site?.homepage ?? [])
+    .filter((s) => SECTIONS[s.key] && (!preview || s.is_enabled))
+    .sort((a, b) => (PRIORITY[a.key] ?? 100 + a.order) - (PRIORITY[b.key] ?? 100 + b.order));
   return (
     <>
       {site?.preview && <div className="border-b border-warning/30 bg-warning/10 py-2 text-center text-[13px] text-warning">Previewing the unpublished homepage layout</div>}
-      {site?.homepage.map((s) => {
+      {sections.map((s) => {
         const C = SECTIONS[s.key];
-        if (!C || (preview && !s.is_enabled)) return null;
         return <C key={s.key} s={s} d={feed} />;
       })}
     </>
